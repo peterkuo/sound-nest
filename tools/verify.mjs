@@ -52,8 +52,31 @@ test('one portable file with same version, R042 link and full license', () => {
   assert.doesNotMatch(sanitized, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline\.html" download=/);
-  assert.match(read('index.html'), /id="version">v001 · Beta<\/small><span class="author-by">by TaiOne<\/span>/);
+  assert.match(read('index.html'), /id="version">v\d{3,} · Beta<\/small><span class="author-by">by TaiOne<\/span>/);
   assert.match(html, /https:\/\/peterkuo\.github\.io\/webApps\//);
+});
+
+test('R2 resilience, design tokens, Open Graph, and share controls', () => {
+  const page = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  const offline = read('offline.html');
+  assert.match(page, /<meta property="og:type" content="website">/);
+  assert.match(page, /<meta property="og:title" content="[^"]+"/);
+  assert.match(page, /<meta property="og:description" content="[^"]+"/);
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min: 44px']) {
+    assert.ok(css.includes(token), 'Missing CSS token ' + token);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation-duration:\s*0\.01ms !important/);
+  assert.match(css, /:focus-visible/);
+  assert.match(page, /id="helpShareBtn"/);
+  assert.match(page, /id="errorBanner"[^>]*hidden/);
+  assert.match(offline, /id="helpShareBtn"/);
+  assert.match(offline, /id="errorBanner"/);
+  assert.match(app, /schemaVersion:\s*SCHEMA_VERSION/);
+  assert.match(app, /navigator\.share/);
+  assert.match(app, /window\.addEventListener\('error'/);
+  assert.match(app, /window\.addEventListener\('unhandledrejection'/);
 });
 
 test('compact mix hash encoder and decoder round-trip safely', () => {
@@ -368,5 +391,7 @@ test('preview server allows every local asset referenced by index.html and sw.js
     const rel = f.replace(/^\.\//, '');
     assert.ok(isAllowedPreviewFile(rel), 'preview.mjs must allow ' + rel);
   }
+  const ids = [...read('index.html').matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.length, new Set(ids).size, 'Duplicate HTML id detected');
   assert.ok(isAllowedPreviewFile('sitemap.xml'));
 });

@@ -150,6 +150,10 @@ if (typeof document !== 'undefined') {
     const STORAGE_LANG = 'sound-nest.language';
     const STORAGE_MIX = 'sound-nest.mix.v1';
     const STORAGE_FX = 'sound-nest.ambient-fx';
+    const SCHEMA_VERSION = 1;
+    const TOAST_MS = 1800;
+    const TOAST_UNDO_MS = 4500;
+    const OFFICIAL_URL = 'https://peterkuo.github.io/sound-nest/';
     const VERSION_DISPLAY = RELEASE + ' · Beta';
 
     const el = id => document.getElementById(id);
@@ -197,9 +201,14 @@ if (typeof document !== 'undefined') {
         const raw = localStorage.getItem(STORAGE_MIX);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return;
-        if (typeof parsed.masterVol === 'number') state.masterVol = clampPercent(parsed.masterVol);
-        if (parsed.tracks && typeof parsed.tracks === 'object') {
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+        // Accept v0 (legacy objects without schemaVersion) and v1 seamlessly; ignore unknown future schemas.
+        const version = Number.isInteger(parsed.schemaVersion) ? parsed.schemaVersion : 0;
+        if (version > SCHEMA_VERSION) return;
+        if (typeof parsed.masterVol === 'number' && Number.isFinite(parsed.masterVol)) {
+          state.masterVol = clampPercent(parsed.masterVol);
+        }
+        if (parsed.tracks && typeof parsed.tracks === 'object' && !Array.isArray(parsed.tracks)) {
           for (const t of TRACKS) {
             const item = parsed.tracks[t.id];
             if (item && typeof item === 'object') {
@@ -216,6 +225,7 @@ if (typeof document !== 'undefined') {
       if (state.loadedFromShare) return;
       try {
         localStorage.setItem(STORAGE_MIX, JSON.stringify({
+          schemaVersion: SCHEMA_VERSION,
           masterVol: state.masterVol,
           activePresetId: state.activePresetId,
           tracks: state.tracks
@@ -608,6 +618,14 @@ if (typeof document !== 'undefined') {
       footerLine1: el('footerLine1'),
       footerLine2: el('footerLine2'),
       toast: el('toast'),
+      toastMsg: el('toastMsg'),
+      toastUndoBtn: el('toastUndoBtn'),
+      errorBanner: el('errorBanner'),
+      errorResetBtn: el('errorResetBtn'),
+      errorReloadBtn: el('errorReloadBtn'),
+      errorDismissBtn: el('errorDismissBtn'),
+      helpShareBtn: el('helpShareBtn'),
+      helpShareStatus: el('helpShareStatus'),
       ambientFxToggle: el('ambientFxToggle'),
       ambientFxLabel: el('ambientFxLabel'),
       shareFallback: el('shareFallback'),
@@ -627,17 +645,75 @@ if (typeof document !== 'undefined') {
     dom.ambientFxToggle.checked = ambientFx;
 
     let toastTimer = null;
-    function showToast(msg) {
-      dom.toast.textContent = msg;
+    let undoSnapshot = null;
+
+    function hideToast() {
+      dom.toast.classList.remove('show', 'has-action');
+      dom.toastUndoBtn.hidden = true;
+    }
+
+    function showToast(msg, options) {
+      const hasUndo = Boolean(options && typeof options.onUndo === 'function');
+      dom.toastMsg.textContent = msg;
+      dom.toastUndoBtn.hidden = !hasUndo;
+      if (hasUndo) {
+        dom.toastUndoBtn.textContent = messages[state.lang]?.undo || messages.en.undo;
+        undoSnapshot = options.onUndo;
+        dom.toast.classList.add('has-action');
+      } else {
+        undoSnapshot = null;
+        dom.toast.classList.remove('has-action');
+      }
       dom.toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2600);
+      toastTimer = setTimeout(hideToast, hasUndo ? TOAST_UNDO_MS : TOAST_MS);
+    }
+
+    dom.toastUndoBtn.addEventListener('click', () => {
+      const fn = undoSnapshot;
+      undoSnapshot = null;
+      clearTimeout(toastTimer);
+      hideToast();
+      if (fn) fn();
+    });
+
+    function showErrorBanner(err) {
+      const msg = String((err && (err.message || err)) || '');
+      if (/ResizeObserver loop/i.test(msg)) return;
+      if (dom.errorBanner) dom.errorBanner.hidden = false;
+    }
+
+    window.addEventListener('error', event => {
+      showErrorBanner(event && (event.error || event.message));
+    });
+    window.addEventListener('unhandledrejection', event => {
+      showErrorBanner(event && event.reason);
+    });
+
+    if (dom.errorResetBtn) {
+      dom.errorResetBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_LANG);
+          localStorage.removeItem(STORAGE_MIX);
+          localStorage.removeItem(STORAGE_FX);
+        } catch {}
+        if (location.protocol !== 'file:') {
+          try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+        }
+        history.go(0);
+      });
+    }
+    if (dom.errorReloadBtn) {
+      dom.errorReloadBtn.addEventListener('click', () => history.go(0));
+    }
+    if (dom.errorDismissBtn) {
+      dom.errorDismissBtn.addEventListener('click', () => { dom.errorBanner.hidden = true; });
     }
 
     function updateSliderFill(slider, color) {
       const pct = clampPercent(slider.value);
-      slider.style.background =
-        `linear-gradient(90deg, ${color} 0%, ${color} ${pct}%, rgba(148, 179, 255, 0.14) ${pct}%, rgba(148, 179, 255, 0.14) 100%)`;
+      slider.style.setProperty('--track-fill', `${pct}%`);
+      slider.style.setProperty('--track-color', color);
     }
 
     function buildPresetsDOM() {
@@ -809,6 +885,7 @@ if (typeof document !== 'undefined') {
       for (const id of ['language', 'help', 'close']) {
         el(id).setAttribute('aria-label', t[id]);
       }
+      if (dom.errorDismissBtn) dom.errorDismissBtn.setAttribute('aria-label', t.close);
       for (const node of document.querySelectorAll('[data-text]')) {
         const key = node.dataset.text;
         if (t[key]) node.textContent = t[key];
@@ -1034,41 +1111,76 @@ if (typeof document !== 'undefined') {
       }, 1000);
     }
 
-    function buildShareUrl() {
-      const hash = encodeMixHash(state.tracks, state.masterVol);
-      const base = location.protocol === 'file:'
-        ? 'https://peterkuo.github.io/sound-nest/'
-        : location.origin + location.pathname;
-      return base + hash;
+    function buildCleanAppUrl() {
+      if (location.protocol === 'file:' || location.hostname === 'peterkuo.github.io') {
+        return OFFICIAL_URL;
+      }
+      return location.origin + location.pathname;
     }
 
-    async function shareCurrentMix() {
-      const url = buildShareUrl();
-      const copy = getAppCopy(state.lang);
+    function buildShareUrl() {
+      const hash = encodeMixHash(state.tracks, state.masterVol);
+      return buildCleanAppUrl() + hash;
+    }
+
+    let shareInlineTimer = null;
+    function showInlineShareStatus(msg) {
+      if (!dom.helpShareStatus) return;
+      dom.helpShareStatus.textContent = msg;
+      dom.helpShareStatus.classList.add('show');
+      clearTimeout(shareInlineTimer);
+      shareInlineTimer = setTimeout(() => {
+        dom.helpShareStatus.classList.remove('show');
+      }, TOAST_MS);
+    }
+
+    async function shareUrlWithFallback(url, title, copiedMsg, readyMsg, inDialog = false) {
       dom.shareUrlInput.value = url;
       dom.shareFallback.hidden = false;
 
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
           await navigator.clipboard.writeText(url);
-          showToast(copy.toastSharedCopied);
+          if (inDialog && dialog.open) showInlineShareStatus(copiedMsg);
+          else showToast(copiedMsg);
           return;
         } catch {}
       }
-      showToast(copy.toastSharedReady);
+      if (inDialog && dialog.open) showInlineShareStatus(readyMsg);
+      else showToast(readyMsg);
       if (!dialog.open) dialog.showModal();
       dom.shareUrlInput.focus();
       dom.shareUrlInput.select();
     }
 
+    async function shareCurrentMix() {
+      const copy = getAppCopy(state.lang);
+      await shareUrlWithFallback(buildShareUrl(), copy.pageTitle, copy.toastSharedCopied, copy.toastSharedReady, false);
+    }
+
+    async function shareCleanApp() {
+      const t = messages[state.lang] || messages.en;
+      const copy = getAppCopy(state.lang);
+      await shareUrlWithFallback(buildCleanAppUrl(), copy.pageTitle, t.shareAppCopied, t.shareAppReady, true);
+    }
+
     // ============================================================
     // Ambient Particles & Live Fluid Wave Visualizer
     // ============================================================
+    let particleCtrl = null;
     function initBackgroundParticles() {
       const canvas = el('bgCanvas');
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      let w = 0, h = 0, dpr = 1;
+      let w = 0, h = 0, dpr = 1, rafId = 0;
       const particles = [];
       const COUNT = 40;
 
@@ -1097,27 +1209,42 @@ if (typeof document !== 'undefined') {
       window.addEventListener('resize', resize);
 
       function loop(t) {
+        rafId = 0;
+        if (!ambientFx || reducedMotion) {
+          ctx.clearRect(0, 0, w, h);
+          return;
+        }
         ctx.clearRect(0, 0, w, h);
-        if (ambientFx) {
-          const speedBoost = state.isPlaying ? 1.3 : 0.65;
-          for (const p of particles) {
-            p.x += p.vx * speedBoost;
-            p.y += p.vy * speedBoost;
-            if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
-            if (p.x < -12) p.x = w + 12;
-            if (p.x > w + 12) p.x = -12;
-            const alpha = (0.13 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.0012 + p.phase))) * (state.isPlaying ? 1.25 : 0.85);
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.warm
-              ? `rgba(245, 185, 113, ${alpha.toFixed(3)})`
-              : `rgba(124, 196, 250, ${alpha.toFixed(3)})`;
-            ctx.fill();
+        const speedBoost = state.isPlaying ? 1.3 : 0.65;
+        for (const p of particles) {
+          p.x += p.vx * speedBoost;
+          p.y += p.vy * speedBoost;
+          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+          const alpha = (0.13 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.0012 + p.phase))) * (state.isPlaying ? 1.25 : 0.85);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.warm
+            ? `rgba(245, 185, 113, ${alpha.toFixed(3)})`
+            : `rgba(124, 196, 250, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      particleCtrl = {
+        sync() {
+          if (ambientFx && !reducedMotion && !rafId) {
+            rafId = requestAnimationFrame(loop);
+          } else if ((!ambientFx || reducedMotion) && rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+            ctx.clearRect(0, 0, w, h);
           }
         }
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
+      };
+      particleCtrl.sync();
     }
 
     function initWaveVisualizer() {
@@ -1207,6 +1334,9 @@ if (typeof document !== 'undefined') {
     });
 
     dom.shareBtn.addEventListener('click', () => shareCurrentMix());
+    if (dom.helpShareBtn) {
+      dom.helpShareBtn.addEventListener('click', () => shareCleanApp());
+    }
 
     dom.randomBtn.addEventListener('click', () => {
       const mix = {};
@@ -1223,17 +1353,41 @@ if (typeof document !== 'undefined') {
     });
 
     dom.clearBtn.addEventListener('click', () => {
+      const hasActive = TRACKS.some(t => state.tracks[t.id].on && state.tracks[t.id].val > 0);
+      const prevMix = {};
+      for (const t of TRACKS) prevMix[t.id] = state.tracks[t.id].on ? state.tracks[t.id].val : 0;
+      const prevPreset = state.activePresetId;
       const zeroMix = {};
       for (const t of TRACKS) zeroMix[t.id] = 0;
       state.loadedFromShare = false;
       markCustomScene();
       animateToMix(zeroMix);
-      showToast(getAppCopy(state.lang).toastClear);
+      if (hasActive) {
+        showToast(getAppCopy(state.lang).toastClear, {
+          onUndo: () => {
+            state.activePresetId = prevPreset;
+            dom.presetsGrid.querySelectorAll('.preset-card').forEach(c => {
+              c.classList.toggle('active', c.dataset.preset === prevPreset);
+            });
+            animateToMix(prevMix);
+            updateHeroText();
+            updateMediaSession();
+            showToast(getAppCopy(state.lang).toastRestored);
+          }
+        });
+      } else {
+        showToast(getAppCopy(state.lang).toastClear);
+      }
     });
 
     dom.ambientFxToggle.addEventListener('change', () => {
       ambientFx = dom.ambientFxToggle.checked;
       try { localStorage.setItem(STORAGE_FX, ambientFx ? '1' : '0'); } catch {}
+      if (particleCtrl) particleCtrl.sync();
+    });
+
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
     });
 
     window.addEventListener('hashchange', () => {
@@ -1254,8 +1408,15 @@ if (typeof document !== 'undefined') {
     });
 
     window.addEventListener('keydown', e => {
+      const tag = e.target && e.target.tagName;
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+        e.preventDefault();
+        if (dialog.open) dialog.close();
+        else dialog.showModal();
+        return;
+      }
       if (dialog.open) return;
-      if (e.code === 'Space' && !['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA', 'A'].includes(e.target.tagName)) {
+      if (e.code === 'Space' && !['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA', 'A'].includes(tag)) {
         e.preventDefault();
         togglePlay();
       }

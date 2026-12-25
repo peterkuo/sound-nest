@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#0B101E">
   <meta name="description" content="SoundNest — zero-file procedural WebAudio white noise and study-room ambient mixer. Instant offline focus, rain sounds, and gentle sleep fade timer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SoundNest — Ambient White Noise Mixer">
+  <meta property="og:description" content="Zero-file procedural WebAudio white noise and study-room ambient mixer. Instant offline focus, rain sounds, and gentle sleep fade timer.">
+  <meta property="og:url" content="https://peterkuo.github.io/sound-nest/">
+  <meta property="og:image" content="https://peterkuo.github.io/sound-nest/icons/app-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SoundNest">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,22 +18,32 @@
   <meta name="robots" content="noindex">
   <style>
 :root {
-  --bg-deep: #0B101E;
+  /* Canonical webapp-kit R2 Design Tokens */
+  --bg: #0B101E;
+  --surface: rgba(18, 26, 46, 0.72);
+  --ink: #F1F5FF;
+  --accent: #F5B971;
+  --line: rgba(148, 179, 255, 0.16);
+  --radius: 16px;
+  --tap-min: 44px;
+
+  /* SoundNest palette aliases */
+  --bg-deep: var(--bg);
   --bg-mid: #11182D;
-  --card-bg: rgba(18, 26, 46, 0.72);
+  --card-bg: var(--surface);
   --card-bg-active: rgba(24, 36, 64, 0.86);
-  --card-border: rgba(148, 179, 255, 0.14);
+  --card-border: var(--line);
   --card-border-active: rgba(245, 185, 113, 0.36);
-  --text-primary: #F1F5FF;
-  --text-secondary: #9BB0D4;
-  --text-muted: #7C90B8;
-  --amber: #F5B971;
+  --text-primary: var(--ink);
+  --text-secondary: #A6B9DB;
+  --text-muted: #8FA3C9;
+  --amber: var(--accent);
   --amber-glow: rgba(245, 185, 113, 0.32);
   --ice: #7CC4FA;
   --ice-glow: rgba(124, 196, 250, 0.28);
   --lavender: #A78BFA;
   --radius-lg: 22px;
-  --radius-md: 16px;
+  --radius-md: var(--radius);
   --radius-pill: 999px;
   --shadow-soft: 0 18px 48px rgba(3, 7, 18, 0.55);
   --transition: 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -126,9 +141,16 @@ body.is-playing .ambient-orb {
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
+}
+
+.brand-stack {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .brand-dot {
@@ -175,9 +197,10 @@ body.is-playing .ambient-orb {
 }
 
 .lang-select {
-  min-width: 116px;
-  height: 36px;
-  padding: 0 28px 0 12px;
+  min-width: 112px;
+  min-height: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0 28px 0 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--card-border);
   background-color: rgba(18, 26, 46, 0.78);
@@ -201,14 +224,16 @@ body.is-playing .ambient-orb {
 }
 
 .help-btn {
-  width: 36px;
-  height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   border: 1px solid var(--card-border);
   background: rgba(18, 26, 46, 0.78);
   color: var(--text-secondary);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -222,6 +247,9 @@ body.is-playing .ambient-orb {
   color: var(--text-primary);
   border-color: rgba(124, 196, 250, 0.42);
   background: rgba(24, 36, 64, 0.92);
+}
+.help-btn:active {
+  transform: scale(0.95);
 }
 
 /* Visible accessible keyboard focus ring */
@@ -396,15 +424,18 @@ body.is-playing .play-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  min-height: 34px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 6px;
-  border-radius: 10px;
+  border-radius: 12px;
   transition: var(--transition);
 }
 .vol-icon-btn:hover {
   color: var(--text-primary);
   background: rgba(148, 179, 255, 0.12);
+}
+.vol-icon-btn:active {
+  transform: scale(0.94);
 }
 .vol-value {
   font-size: 12.5px;
@@ -459,8 +490,9 @@ body.is-playing .play-btn {
   font: inherit;
   font-size: 12.5px;
   font-weight: 500;
-  min-height: 34px;
-  padding: 6px 12px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 8px 14px;
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition: var(--transition);
@@ -468,6 +500,9 @@ body.is-playing .play-btn {
 .timer-btn:hover {
   color: var(--text-primary);
   border-color: rgba(124, 196, 250, 0.38);
+}
+.timer-btn:active {
+  transform: scale(0.96);
 }
 .timer-btn.active {
   background: rgba(245, 185, 113, 0.18);
@@ -505,8 +540,8 @@ body.is-playing .play-btn {
   font: inherit;
   font-size: 12.5px;
   font-weight: 500;
-  min-height: 34px;
-  padding: 6px 12px;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition: var(--transition);
@@ -516,6 +551,9 @@ body.is-playing .play-btn {
   color: var(--text-primary);
   border-color: rgba(124, 196, 250, 0.4);
   background: rgba(24, 36, 64, 0.85);
+}
+.ghost-btn:active {
+  transform: scale(0.96);
 }
 
 /* Presets Grid */
@@ -547,6 +585,9 @@ body.is-playing .play-btn {
   transform: translateY(-2px);
   border-color: rgba(124, 196, 250, 0.36);
   background: rgba(24, 36, 64, 0.85);
+}
+.preset-card:active {
+  transform: scale(0.98);
 }
 .preset-card.active {
   border-color: rgba(245, 185, 113, 0.54);
@@ -618,9 +659,11 @@ body.is-playing .play-btn {
   --track-soft: rgba(124, 196, 250, 0.14);
 }
 .track-card.is-on {
-  background: var(--card-bg-active);
+  background:
+    radial-gradient(ellipse at 18% 0%, var(--track-soft), transparent 62%),
+    var(--card-bg-active);
   border-color: var(--track-border);
-  box-shadow: 0 12px 30px rgba(3, 7, 18, 0.4);
+  box-shadow: 0 12px 30px rgba(3, 7, 18, 0.42);
 }
 
 .track-head {
@@ -670,71 +713,119 @@ body.is-playing .play-btn {
   margin-top: 2px;
 }
 
-/* Toggle Switch */
+/* Toggle Switch (visual 46x26 pill inside a 48x44px accessible hit target) */
 .switch-btn {
   position: relative;
+  width: 48px;
+  height: var(--tap-min);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+}
+.switch-btn::before {
+  content: "";
   width: 46px;
   height: 26px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(148, 179, 255, 0.24);
+  border: 1px solid rgba(148, 179, 255, 0.28);
   background: rgba(11, 16, 30, 0.72);
-  cursor: pointer;
   transition: var(--transition);
-  flex-shrink: 0;
 }
 .switch-btn::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 50%;
+  left: 5px;
   width: 18px;
   height: 18px;
   border-radius: 50%;
   background: var(--text-muted);
+  transform: translateY(-50%);
   transition: var(--transition);
 }
-.track-card.is-on .switch-btn {
+.track-card.is-on .switch-btn::before {
   background: var(--track-soft);
   border-color: var(--track-accent);
 }
 .track-card.is-on .switch-btn::after {
-  transform: translateX(20px);
+  transform: translate(20px, -50%);
   background: var(--track-accent);
   box-shadow: 0 0 10px var(--track-accent);
 }
+.switch-btn:active::after {
+  filter: brightness(1.12);
+}
 
-/* Custom Range Slider */
+/* Custom Range Slider (sleek 8px track inside a 44px touch target) */
 .slider-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 input[type="range"].sn-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(148, 179, 255, 0.14);
-  outline: none;
+  height: var(--tap-min);
+  margin: 0;
+  padding: 0;
+  background: transparent;
   cursor: pointer;
   touch-action: pan-y;
+  --track-fill: 0%;
+  --track-color: rgba(148, 179, 255, 0.25);
+}
+input[type="range"].sn-slider:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+input[type="range"].sn-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--track-color) 0%,
+    var(--track-color) var(--track-fill),
+    rgba(148, 179, 255, 0.16) var(--track-fill),
+    rgba(148, 179, 255, 0.16) 100%
+  );
 }
 input[type="range"].sn-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 20px;
   height: 20px;
+  margin-top: -6px;
   border-radius: 50%;
   background: #F8FAFC;
   border: 2px solid var(--thumb-color, var(--ice));
   box-shadow: 0 0 12px rgba(124, 196, 250, 0.4);
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-input[type="range"].sn-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+input[type="range"].sn-slider::-webkit-slider-thumb:hover,
+input[type="range"].sn-slider:active::-webkit-slider-thumb {
+  transform: scale(1.14);
+  box-shadow: 0 0 16px var(--thumb-color, var(--ice));
+}
+input[type="range"].sn-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--track-color) 0%,
+    var(--track-color) var(--track-fill),
+    rgba(148, 179, 255, 0.16) var(--track-fill),
+    rgba(148, 179, 255, 0.16) 100%
+  );
 }
 input[type="range"].sn-slider::-moz-range-thumb {
   width: 20px;
@@ -784,7 +875,7 @@ input[type="range"].sn-slider::-moz-range-thumb {
   opacity: 0.4;
 }
 
-/* Toast */
+/* Toast (fixed overlay, never shifts layout) */
 .toast {
   position: fixed;
   bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px));
@@ -792,23 +883,107 @@ input[type="range"].sn-slider::-moz-range-thumb {
   transform: translateX(-50%) translateY(20px);
   max-width: calc(100vw - 32px);
   background: rgba(20, 30, 54, 0.96);
-  border: 1px solid rgba(245, 185, 113, 0.42);
+  border: 1px solid rgba(245, 185, 113, 0.46);
   color: var(--text-primary);
   padding: 10px 18px;
   border-radius: var(--radius-pill);
   font-size: 13px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  transition: opacity 0.24s ease, transform 0.24s ease;
   z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   text-align: center;
   overflow-wrap: anywhere;
 }
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+.toast.has-action {
+  pointer-events: auto;
+  padding-right: 10px;
+}
+.toast-action {
+  border: 1px solid rgba(245, 185, 113, 0.55);
+  background: rgba(245, 185, 113, 0.16);
+  color: var(--amber);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.toast-action:hover {
+  background: rgba(245, 185, 113, 0.28);
+}
+
+/* Global defensive error escape hatch (hidden during normal operation) */
+.error-banner {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(18, 24, 42, 0.97);
+  border: 1px solid rgba(245, 185, 113, 0.55);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  color: var(--text-primary);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.error-banner p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.error-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.error-btn {
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: rgba(148, 179, 255, 0.1);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.error-btn-primary {
+  border-color: rgba(245, 185, 113, 0.55);
+  background: rgba(245, 185, 113, 0.18);
+  color: var(--amber);
+}
+.error-close {
+  margin-inline-start: auto;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
 }
 
 /* Help Dialog */
@@ -847,18 +1022,21 @@ dialog::backdrop {
   font-weight: 700;
 }
 #close {
-  width: 34px;
-  height: 34px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   border: 1px solid var(--card-border);
   background: rgba(148, 179, 255, 0.08);
   color: var(--text-primary);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: var(--transition);
 }
 #close:hover {
   background: rgba(148, 179, 255, 0.18);
@@ -870,6 +1048,72 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 179, 255, 0.28) transparent;
+}
+
+.share-app-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.share-app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(245, 185, 113, 0.5);
+  background: rgba(245, 185, 113, 0.16);
+  color: var(--amber);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.share-app-btn:hover {
+  background: rgba(245, 185, 113, 0.26);
+  border-color: var(--amber);
+}
+.share-app-btn:active {
+  transform: scale(0.97);
+}
+.share-inline-status {
+  font-size: 12.5px;
+  color: var(--amber);
+  min-height: 1.2em;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.share-inline-status.show {
+  opacity: 1;
+}
+
+.shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+.shortcut-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.shortcut-item kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--card-border);
+  background: rgba(11, 16, 30, 0.72);
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
 }
 
 .guide-section {
@@ -905,13 +1149,14 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: var(--tap-min);
   font-size: 13.5px;
   color: var(--text-primary);
   cursor: pointer;
 }
 .pref-toggle input {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   accent-color: var(--amber);
 }
 
@@ -926,7 +1171,8 @@ dialog::backdrop {
 }
 .share-fallback input {
   width: 100%;
-  padding: 8px 10px;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
   border-radius: 10px;
   border: 1px solid rgba(245, 185, 113, 0.42);
   background: #0B101E;
@@ -940,7 +1186,7 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: var(--tap-min);
   padding: 8px 14px;
   border-radius: 12px;
   border: 1px solid rgba(124, 196, 250, 0.35);
@@ -953,6 +1199,7 @@ dialog::backdrop {
   cursor: pointer;
   align-self: flex-start;
   flex-wrap: wrap;
+  transition: var(--transition);
 }
 #offline small {
   color: var(--text-secondary);
@@ -962,6 +1209,9 @@ dialog::backdrop {
 #update:hover, #offline:hover, #allVersions:hover {
   background: rgba(124, 196, 250, 0.22);
 }
+#update:active, #offline:active, #allVersions:active {
+  transform: scale(0.97);
+}
 #updateStatus {
   font-size: 12.5px;
   color: var(--amber);
@@ -970,11 +1220,14 @@ dialog::backdrop {
 #versions {
   border: 1px solid rgba(148, 179, 255, 0.16);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 4px 12px 10px;
   background: rgba(11, 16, 30, 0.48);
 }
 #versions summary {
   cursor: pointer;
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-primary);
@@ -1014,24 +1267,27 @@ dialog::backdrop {
 }
 
 .dialog-footer {
-  padding: 14px 20px;
+  padding: 12px 20px;
   border-top: 1px solid rgba(148, 179, 255, 0.14);
   background: rgba(11, 16, 30, 0.56);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
   font-size: 12.5px;
   color: var(--text-secondary);
 }
 .dialog-footer p {
-  margin: 0;
+  margin: 0 0 4px;
   line-height: 1.5;
 }
 .dialog-footer a {
   color: var(--ice);
   text-decoration: none;
   align-self: flex-start;
-  padding: 2px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 4px 0;
 }
 .dialog-footer a:hover {
   text-decoration: underline;
@@ -1088,14 +1344,25 @@ dialog::backdrop {
   .topbar {
     gap: 8px;
     margin-bottom: 14px;
+    flex-wrap: nowrap;
+  }
+  .brand-stack {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
   .brand-name {
     font-size: 15.5px;
+    line-height: 1.2;
+  }
+  .version-line {
+    font-size: 11px;
   }
   .lang-select {
-    min-width: 7.4rem;
-    font-size: 12.5px;
-    padding-right: 22px;
+    min-width: 6.4rem;
+    max-width: 8.2rem;
+    font-size: 12px;
+    padding: 0 18px 0 10px;
   }
   .visualizer-wrap {
     height: 124px;
@@ -1137,9 +1404,11 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-orb, .play-btn, .status-dot {
-    animation: none !important;
-    transition: none !important;
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
@@ -1153,8 +1422,10 @@ dialog::backdrop {
     <header class="topbar">
       <div class="brand-group">
         <span class="brand-dot" aria-hidden="true"></span>
-        <strong class="brand-name" id="appBrand" dir="ltr">SoundNest</strong>
-        <span class="version-line" dir="ltr"><small id="version">v001 · Beta</small><span class="author-by">by TaiOne</span></span>
+        <div class="brand-stack">
+          <strong class="brand-name" id="appBrand" dir="ltr">SoundNest</strong>
+          <span class="version-line" dir="ltr"><small id="version">v002 · Beta</small><span class="author-by">by TaiOne</span></span>
+        </div>
       </div>
 
       <div class="topbar-right">
@@ -1246,7 +1517,19 @@ dialog::backdrop {
     </main>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastUndoBtn" class="toast-action" hidden>Undo</button>
+  </div>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <p id="errorMessage" data-text="errorNotice">Something unexpected happened. You can reload or reset saved preferences.</p>
+    <div class="error-actions">
+      <button type="button" id="errorResetBtn" class="error-btn" data-text="errorReset">Reset &amp; reload</button>
+      <button type="button" id="errorReloadBtn" class="error-btn error-btn-primary" data-text="errorReload">Reload</button>
+      <button type="button" id="errorDismissBtn" class="error-close" aria-label="Close">×</button>
+    </div>
+  </div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -1255,6 +1538,26 @@ dialog::backdrop {
     </form>
 
     <div class="dialog-body">
+      <section class="guide-section share-app-section">
+        <div class="share-app-row">
+          <button type="button" id="helpShareBtn" class="share-app-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span data-text="shareApp">Share SoundNest</span>
+          </button>
+          <span id="helpShareStatus" class="share-inline-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="share-fallback" id="shareFallback" hidden>
+          <label for="shareUrlInput" id="shareUrlLabel">Copy this mix link</label>
+          <input type="text" id="shareUrlInput" readonly>
+        </div>
+      </section>
+
       <section class="guide-section">
         <h3 id="guideAboutTitle">How SoundNest works</h3>
         <p id="guidePlay"></p>
@@ -1262,6 +1565,12 @@ dialog::backdrop {
         <p id="guideTimer"></p>
         <p id="guideShare"></p>
         <p id="guideMobile"></p>
+        <div class="shortcut-row" aria-hidden="true">
+          <span class="shortcut-item"><kbd>Space</kbd> ▶/❚❚</span>
+          <span class="shortcut-item"><kbd>?</kbd> ⓘ</span>
+          <span class="shortcut-item"><kbd>Esc</kbd> ×</span>
+          <span class="shortcut-item"><kbd>Ctrl+S / ⌘S</kbd> HTML</span>
+        </div>
       </section>
 
       <section class="guide-section">
@@ -1270,10 +1579,6 @@ dialog::backdrop {
           <input type="checkbox" id="ambientFxToggle" checked>
           <span id="ambientFxLabel">Floating ambient particles</span>
         </label>
-        <div class="share-fallback" id="shareFallback" hidden>
-          <label for="shareUrlInput" id="shareUrlLabel">Copy this mix link</label>
-          <input type="text" id="shareUrlInput" readonly>
-        </div>
       </section>
 
       <section class="guide-section">
@@ -1308,7 +1613,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1344,7 +1649,14 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "moreApps": "Explore more apps by TaiOne ↗",
-    "moreAppsAria": "Explore more apps by TaiOne (opens in a new tab)"
+    "moreAppsAria": "Explore more apps by TaiOne (opens in a new tab)",
+    "shareApp": "Share SoundNest",
+    "shareAppCopied": "Link copied to clipboard",
+    "shareAppReady": "Link ready to copy below",
+    "errorNotice": "Something unexpected happened. You can reload or reset saved preferences.",
+    "errorReset": "Reset & reload",
+    "errorReload": "Reload",
+    "undo": "Undo"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1376,7 +1688,14 @@ const messages = {
     "updated": "新版已下載，下次開啟時生效。",
     "updateFailed": "更新失敗，請確認連線後再試。",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）"
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "shareApp": "分享 SoundNest",
+    "shareAppCopied": "已複製正式網址",
+    "shareAppReady": "已產生連結，請於下方手動複製",
+    "errorNotice": "發生未預期的錯誤，可重新載入或重設已儲存偏好。",
+    "errorReset": "重設設定並重載",
+    "errorReload": "重新載入",
+    "undo": "復原"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1408,7 +1727,14 @@ const messages = {
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页中打开）"
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页中打开）",
+    "shareApp": "分享 SoundNest",
+    "shareAppCopied": "已复制链接",
+    "shareAppReady": "请在下方手动复制链接",
+    "errorNotice": "发生未预期的错误，可重新加载或重置已保存设置。",
+    "errorReset": "重置并重载",
+    "errorReload": "重新加载",
+    "undo": "撤销"
   },
   "ja": {
     "name": "日本語",
@@ -1440,7 +1766,14 @@ const messages = {
     "updated": "次回起動時に新しいバージョンが適用されます。",
     "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
     "moreApps": "TaiOne のほかのアプリを見る ↗",
-    "moreAppsAria": "TaiOne のほかのアプリを見る（新しいタブで開く）"
+    "moreAppsAria": "TaiOne のほかのアプリを見る（新しいタブで開く）",
+    "shareApp": "SoundNest を共有",
+    "shareAppCopied": "リンクをコピーしました",
+    "shareAppReady": "下の欄からリンクをコピーできます",
+    "errorNotice": "予期しないエラーが発生しました。再読み込みまたは設定のリセットを試せます。",
+    "errorReset": "設定をリセット",
+    "errorReload": "再読み込み",
+    "undo": "元に戻す"
   },
   "ko": {
     "name": "한국어",
@@ -1472,7 +1805,14 @@ const messages = {
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
     "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열기)"
+    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열기)",
+    "shareApp": "SoundNest 공유",
+    "shareAppCopied": "링크가 복사되었습니다",
+    "shareAppReady": "아래에서 링크를 복사하세요",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
+    "errorReset": "설정 초기화",
+    "errorReload": "새로고침",
+    "undo": "실행 취소"
   },
   "es": {
     "name": "Español",
@@ -1504,7 +1844,14 @@ const messages = {
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
     "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
     "moreApps": "Ver más apps de TaiOne ↗",
-    "moreAppsAria": "Ver más apps de TaiOne (se abre en una pestaña nueva)"
+    "moreAppsAria": "Ver más apps de TaiOne (se abre en una pestaña nueva)",
+    "shareApp": "Compartir SoundNest",
+    "shareAppCopied": "Enlace copiado",
+    "shareAppReady": "Copia el enlace aquí abajo",
+    "errorNotice": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes guardados.",
+    "errorReset": "Restablecer",
+    "errorReload": "Recargar",
+    "undo": "Deshacer"
   },
   "pt": {
     "name": "Português",
@@ -1536,7 +1883,14 @@ const messages = {
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
     "moreApps": "Ver mais apps de TaiOne ↗",
-    "moreAppsAria": "Ver mais apps de TaiOne (abre em nova aba)"
+    "moreAppsAria": "Ver mais apps de TaiOne (abre em nova aba)",
+    "shareApp": "Compartilhar SoundNest",
+    "shareAppCopied": "Link copiado",
+    "shareAppReady": "Copie o link abaixo",
+    "errorNotice": "Ocorreu um erro inesperado. Recarregue ou redefina as preferências salvas.",
+    "errorReset": "Redefinir",
+    "errorReload": "Recarregar",
+    "undo": "Desfazer"
   },
   "fr": {
     "name": "Français",
@@ -1568,7 +1922,14 @@ const messages = {
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
     "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
     "moreApps": "Découvrir d’autres apps de TaiOne ↗",
-    "moreAppsAria": "Découvrir d’autres apps de TaiOne (ouvre un nouvel onglet)"
+    "moreAppsAria": "Découvrir d’autres apps de TaiOne (ouvre un nouvel onglet)",
+    "shareApp": "Partager SoundNest",
+    "shareAppCopied": "Lien copié",
+    "shareAppReady": "Copiez le lien ci-dessous",
+    "errorNotice": "Une erreur inattendue s’est produite. Rechargez ou réinitialisez les préférences.",
+    "errorReset": "Réinitialiser",
+    "errorReload": "Recharger",
+    "undo": "Annuler"
   },
   "de": {
     "name": "Deutsch",
@@ -1600,7 +1961,14 @@ const messages = {
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
     "moreApps": "Weitere Apps von TaiOne entdecken ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne entdecken (öffnet in neuem Tab)"
+    "moreAppsAria": "Weitere Apps von TaiOne entdecken (öffnet in neuem Tab)",
+    "shareApp": "SoundNest teilen",
+    "shareAppCopied": "Link kopiert",
+    "shareAppReady": "Link unten kopieren",
+    "errorNotice": "Ein unerwarteter Fehler ist aufgetreten. Neu laden oder Einstellungen zurücksetzen.",
+    "errorReset": "Zurücksetzen",
+    "errorReload": "Neu laden",
+    "undo": "Rückgängig"
   },
   "it": {
     "name": "Italiano",
@@ -1632,7 +2000,14 @@ const messages = {
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
     "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
     "moreApps": "Scopri altre app di TaiOne ↗",
-    "moreAppsAria": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+    "moreAppsAria": "Scopri altre app di TaiOne (si apre in una nuova scheda)",
+    "shareApp": "Condividi SoundNest",
+    "shareAppCopied": "Link copiato",
+    "shareAppReady": "Copia il link qui sotto",
+    "errorNotice": "Si è verificato un errore imprevisto. Ricarica o reimposta le preferenze salvate.",
+    "errorReset": "Reimposta",
+    "errorReload": "Ricarica",
+    "undo": "Annulla"
   },
   "ru": {
     "name": "Русский",
@@ -1664,7 +2039,14 @@ const messages = {
     "updated": "Новая версия будет доступна при следующем запуске.",
     "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
     "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
+    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "shareApp": "Поделиться SoundNest",
+    "shareAppCopied": "Ссылка скопирована",
+    "shareAppReady": "Скопируйте ссылку ниже",
+    "errorNotice": "Произошла непредвиденная ошибка. Перезагрузите страницу или сбросьте настройки.",
+    "errorReset": "Сбросить",
+    "errorReload": "Обновить",
+    "undo": "Отменить"
   },
   "tr": {
     "name": "Türkçe",
@@ -1696,7 +2078,14 @@ const messages = {
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
     "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
     "moreApps": "TaiOne’ın diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)"
+    "moreAppsAria": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)",
+    "shareApp": "SoundNest’i paylaş",
+    "shareAppCopied": "Bağlantı kopyalandı",
+    "shareAppReady": "Bağlantıyı aşağıdan kopyalayın",
+    "errorNotice": "Beklenmeyen bir hata oluştu. Yeniden yükleyin veya ayarları sıfırlayın.",
+    "errorReset": "Sıfırla",
+    "errorReload": "Yeniden yükle",
+    "undo": "Geri al"
   },
   "ar": {
     "name": "العربية",
@@ -1728,7 +2117,14 @@ const messages = {
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "moreApps": "اكتشف تطبيقات TaiOne الأخرى ↗",
-    "moreAppsAria": "اكتشف تطبيقات TaiOne الأخرى (تُفتح في علامة تبويب جديدة)"
+    "moreAppsAria": "اكتشف تطبيقات TaiOne الأخرى (تُفتح في علامة تبويب جديدة)",
+    "shareApp": "مشاركة SoundNest",
+    "shareAppCopied": "تم نسخ الرابط",
+    "shareAppReady": "انسخ الرابط أدناه",
+    "errorNotice": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "errorReset": "إعادة الضبط",
+    "errorReload": "إعادة التحميل",
+    "undo": "تراجع"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1760,7 +2156,14 @@ const messages = {
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
     "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+    "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
+    "shareApp": "SoundNest साझा करें",
+    "shareAppCopied": "लिंक कॉपी हो गया",
+    "shareAppReady": "नीचे से लिंक कॉपी करें",
+    "errorNotice": "कोई अनपेक्षित त्रुटि हुई। फिर से लोड करें या सेटिंग रीसेट करें।",
+    "errorReset": "रीसेट करें",
+    "errorReload": "फिर से लोड करें",
+    "undo": "पूर्ववत करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1792,7 +2195,14 @@ const messages = {
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
     "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
-    "moreAppsAria": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+    "moreAppsAria": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+    "shareApp": "SoundNest শেয়ার করুন",
+    "shareAppCopied": "লিঙ্ক কপি হয়েছে",
+    "shareAppReady": "নিচে থেকে লিঙ্ক কপি করুন",
+    "errorNotice": "অপ্রত্যাশিত ত্রুটি হয়েছে। রিলোড করুন বা সেটিংস রিসেট করুন।",
+    "errorReset": "রিসেট করুন",
+    "errorReload": "রিলোড",
+    "undo": "পূর্বাবস্থা"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1824,7 +2234,14 @@ const messages = {
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
     "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
     "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Lihat aplikasi TaiOne lainnya (buka di tab baru)"
+    "moreAppsAria": "Lihat aplikasi TaiOne lainnya (buka di tab baru)",
+    "shareApp": "Bagikan SoundNest",
+    "shareAppCopied": "Tautan disalin",
+    "shareAppReady": "Salin tautan di bawah ini",
+    "errorNotice": "Terjadi kesalahan tak terduga. Muat ulang atau atur ulang preferensi.",
+    "errorReset": "Atur ulang",
+    "errorReload": "Muat ulang",
+    "undo": "Urungkan"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1856,7 +2273,14 @@ const messages = {
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
     "moreApps": "Khám phá thêm ứng dụng của TaiOne ↗",
-    "moreAppsAria": "Khám phá thêm ứng dụng của TaiOne (mở trong thẻ mới)"
+    "moreAppsAria": "Khám phá thêm ứng dụng của TaiOne (mở trong thẻ mới)",
+    "shareApp": "Chia sẻ SoundNest",
+    "shareAppCopied": "Đã sao chép liên kết",
+    "shareAppReady": "Sao chép liên kết bên dưới",
+    "errorNotice": "Đã xảy ra lỗi ngoài ý muốn. Bạn có thể tải lại hoặc đặt lại tùy chọn.",
+    "errorReset": "Đặt lại",
+    "errorReload": "Tải lại",
+    "undo": "Hoàn tác"
   },
   "th": {
     "name": "ไทย",
@@ -1888,7 +2312,14 @@ const messages = {
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
     "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
+    "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "shareApp": "แชร์ SoundNest",
+    "shareAppCopied": "คัดลอกลิงก์แล้ว",
+    "shareAppReady": "คัดลอกลิงก์ด้านล่าง",
+    "errorNotice": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "errorReset": "รีเซ็ต",
+    "errorReload": "โหลดใหม่",
+    "undo": "เลิกทำ"
   }
 };
 
@@ -1926,6 +2357,7 @@ const appCopy = {
     toastPreset: name => `Preset loaded: ${name}`,
     toastRandom: "Generated a fresh ambient mix ✨",
     toastClear: "All tracks cleared",
+    toastRestored: "Previous mix restored",
     toastSharedCopied: "Mix link copied to clipboard",
     toastSharedReady: "Mix link ready to copy inside Help (?)",
     toastSharedLoaded: "Loaded mix from link",
@@ -1985,6 +2417,7 @@ const appCopy = {
     toastPreset: name => `已切換配方：${name}`,
     toastRandom: "已生成專屬隨機療癒聲場 ✨",
     toastClear: "已將所有音軌歸零",
+    toastRestored: "已復原先前混音比例",
     toastSharedCopied: "已複製目前配方分享連結",
     toastSharedReady: "已產生配方連結，請至「？」說明內複製",
     toastSharedLoaded: "已載入連結中的混音配方",
@@ -2189,6 +2622,10 @@ if (typeof document !== 'undefined') {
     const STORAGE_LANG = 'sound-nest.language';
     const STORAGE_MIX = 'sound-nest.mix.v1';
     const STORAGE_FX = 'sound-nest.ambient-fx';
+    const SCHEMA_VERSION = 1;
+    const TOAST_MS = 1800;
+    const TOAST_UNDO_MS = 4500;
+    const OFFICIAL_URL = 'https://peterkuo.github.io/sound-nest/';
     const VERSION_DISPLAY = RELEASE + ' · Beta';
 
     const el = id => document.getElementById(id);
@@ -2236,9 +2673,14 @@ if (typeof document !== 'undefined') {
         const raw = localStorage.getItem(STORAGE_MIX);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return;
-        if (typeof parsed.masterVol === 'number') state.masterVol = clampPercent(parsed.masterVol);
-        if (parsed.tracks && typeof parsed.tracks === 'object') {
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+        // Accept v0 (legacy objects without schemaVersion) and v1 seamlessly; ignore unknown future schemas.
+        const version = Number.isInteger(parsed.schemaVersion) ? parsed.schemaVersion : 0;
+        if (version > SCHEMA_VERSION) return;
+        if (typeof parsed.masterVol === 'number' && Number.isFinite(parsed.masterVol)) {
+          state.masterVol = clampPercent(parsed.masterVol);
+        }
+        if (parsed.tracks && typeof parsed.tracks === 'object' && !Array.isArray(parsed.tracks)) {
           for (const t of TRACKS) {
             const item = parsed.tracks[t.id];
             if (item && typeof item === 'object') {
@@ -2255,6 +2697,7 @@ if (typeof document !== 'undefined') {
       if (state.loadedFromShare) return;
       try {
         localStorage.setItem(STORAGE_MIX, JSON.stringify({
+          schemaVersion: SCHEMA_VERSION,
           masterVol: state.masterVol,
           activePresetId: state.activePresetId,
           tracks: state.tracks
@@ -2647,6 +3090,14 @@ if (typeof document !== 'undefined') {
       footerLine1: el('footerLine1'),
       footerLine2: el('footerLine2'),
       toast: el('toast'),
+      toastMsg: el('toastMsg'),
+      toastUndoBtn: el('toastUndoBtn'),
+      errorBanner: el('errorBanner'),
+      errorResetBtn: el('errorResetBtn'),
+      errorReloadBtn: el('errorReloadBtn'),
+      errorDismissBtn: el('errorDismissBtn'),
+      helpShareBtn: el('helpShareBtn'),
+      helpShareStatus: el('helpShareStatus'),
       ambientFxToggle: el('ambientFxToggle'),
       ambientFxLabel: el('ambientFxLabel'),
       shareFallback: el('shareFallback'),
@@ -2666,17 +3117,75 @@ if (typeof document !== 'undefined') {
     dom.ambientFxToggle.checked = ambientFx;
 
     let toastTimer = null;
-    function showToast(msg) {
-      dom.toast.textContent = msg;
+    let undoSnapshot = null;
+
+    function hideToast() {
+      dom.toast.classList.remove('show', 'has-action');
+      dom.toastUndoBtn.hidden = true;
+    }
+
+    function showToast(msg, options) {
+      const hasUndo = Boolean(options && typeof options.onUndo === 'function');
+      dom.toastMsg.textContent = msg;
+      dom.toastUndoBtn.hidden = !hasUndo;
+      if (hasUndo) {
+        dom.toastUndoBtn.textContent = messages[state.lang]?.undo || messages.en.undo;
+        undoSnapshot = options.onUndo;
+        dom.toast.classList.add('has-action');
+      } else {
+        undoSnapshot = null;
+        dom.toast.classList.remove('has-action');
+      }
       dom.toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2600);
+      toastTimer = setTimeout(hideToast, hasUndo ? TOAST_UNDO_MS : TOAST_MS);
+    }
+
+    dom.toastUndoBtn.addEventListener('click', () => {
+      const fn = undoSnapshot;
+      undoSnapshot = null;
+      clearTimeout(toastTimer);
+      hideToast();
+      if (fn) fn();
+    });
+
+    function showErrorBanner(err) {
+      const msg = String((err && (err.message || err)) || '');
+      if (/ResizeObserver loop/i.test(msg)) return;
+      if (dom.errorBanner) dom.errorBanner.hidden = false;
+    }
+
+    window.addEventListener('error', event => {
+      showErrorBanner(event && (event.error || event.message));
+    });
+    window.addEventListener('unhandledrejection', event => {
+      showErrorBanner(event && event.reason);
+    });
+
+    if (dom.errorResetBtn) {
+      dom.errorResetBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_LANG);
+          localStorage.removeItem(STORAGE_MIX);
+          localStorage.removeItem(STORAGE_FX);
+        } catch {}
+        if (location.protocol !== 'file:') {
+          try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+        }
+        history.go(0);
+      });
+    }
+    if (dom.errorReloadBtn) {
+      dom.errorReloadBtn.addEventListener('click', () => history.go(0));
+    }
+    if (dom.errorDismissBtn) {
+      dom.errorDismissBtn.addEventListener('click', () => { dom.errorBanner.hidden = true; });
     }
 
     function updateSliderFill(slider, color) {
       const pct = clampPercent(slider.value);
-      slider.style.background =
-        `linear-gradient(90deg, ${color} 0%, ${color} ${pct}%, rgba(148, 179, 255, 0.14) ${pct}%, rgba(148, 179, 255, 0.14) 100%)`;
+      slider.style.setProperty('--track-fill', `${pct}%`);
+      slider.style.setProperty('--track-color', color);
     }
 
     function buildPresetsDOM() {
@@ -2848,6 +3357,7 @@ if (typeof document !== 'undefined') {
       for (const id of ['language', 'help', 'close']) {
         el(id).setAttribute('aria-label', t[id]);
       }
+      if (dom.errorDismissBtn) dom.errorDismissBtn.setAttribute('aria-label', t.close);
       for (const node of document.querySelectorAll('[data-text]')) {
         const key = node.dataset.text;
         if (t[key]) node.textContent = t[key];
@@ -3073,41 +3583,76 @@ if (typeof document !== 'undefined') {
       }, 1000);
     }
 
-    function buildShareUrl() {
-      const hash = encodeMixHash(state.tracks, state.masterVol);
-      const base = location.protocol === 'file:'
-        ? 'https://peterkuo.github.io/sound-nest/'
-        : location.origin + location.pathname;
-      return base + hash;
+    function buildCleanAppUrl() {
+      if (location.protocol === 'file:' || location.hostname === 'peterkuo.github.io') {
+        return OFFICIAL_URL;
+      }
+      return location.origin + location.pathname;
     }
 
-    async function shareCurrentMix() {
-      const url = buildShareUrl();
-      const copy = getAppCopy(state.lang);
+    function buildShareUrl() {
+      const hash = encodeMixHash(state.tracks, state.masterVol);
+      return buildCleanAppUrl() + hash;
+    }
+
+    let shareInlineTimer = null;
+    function showInlineShareStatus(msg) {
+      if (!dom.helpShareStatus) return;
+      dom.helpShareStatus.textContent = msg;
+      dom.helpShareStatus.classList.add('show');
+      clearTimeout(shareInlineTimer);
+      shareInlineTimer = setTimeout(() => {
+        dom.helpShareStatus.classList.remove('show');
+      }, TOAST_MS);
+    }
+
+    async function shareUrlWithFallback(url, title, copiedMsg, readyMsg, inDialog = false) {
       dom.shareUrlInput.value = url;
       dom.shareFallback.hidden = false;
 
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
           await navigator.clipboard.writeText(url);
-          showToast(copy.toastSharedCopied);
+          if (inDialog && dialog.open) showInlineShareStatus(copiedMsg);
+          else showToast(copiedMsg);
           return;
         } catch {}
       }
-      showToast(copy.toastSharedReady);
+      if (inDialog && dialog.open) showInlineShareStatus(readyMsg);
+      else showToast(readyMsg);
       if (!dialog.open) dialog.showModal();
       dom.shareUrlInput.focus();
       dom.shareUrlInput.select();
     }
 
+    async function shareCurrentMix() {
+      const copy = getAppCopy(state.lang);
+      await shareUrlWithFallback(buildShareUrl(), copy.pageTitle, copy.toastSharedCopied, copy.toastSharedReady, false);
+    }
+
+    async function shareCleanApp() {
+      const t = messages[state.lang] || messages.en;
+      const copy = getAppCopy(state.lang);
+      await shareUrlWithFallback(buildCleanAppUrl(), copy.pageTitle, t.shareAppCopied, t.shareAppReady, true);
+    }
+
     // ============================================================
     // Ambient Particles & Live Fluid Wave Visualizer
     // ============================================================
+    let particleCtrl = null;
     function initBackgroundParticles() {
       const canvas = el('bgCanvas');
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      let w = 0, h = 0, dpr = 1;
+      let w = 0, h = 0, dpr = 1, rafId = 0;
       const particles = [];
       const COUNT = 40;
 
@@ -3136,27 +3681,42 @@ if (typeof document !== 'undefined') {
       window.addEventListener('resize', resize);
 
       function loop(t) {
+        rafId = 0;
+        if (!ambientFx || reducedMotion) {
+          ctx.clearRect(0, 0, w, h);
+          return;
+        }
         ctx.clearRect(0, 0, w, h);
-        if (ambientFx) {
-          const speedBoost = state.isPlaying ? 1.3 : 0.65;
-          for (const p of particles) {
-            p.x += p.vx * speedBoost;
-            p.y += p.vy * speedBoost;
-            if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
-            if (p.x < -12) p.x = w + 12;
-            if (p.x > w + 12) p.x = -12;
-            const alpha = (0.13 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.0012 + p.phase))) * (state.isPlaying ? 1.25 : 0.85);
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.warm
-              ? `rgba(245, 185, 113, ${alpha.toFixed(3)})`
-              : `rgba(124, 196, 250, ${alpha.toFixed(3)})`;
-            ctx.fill();
+        const speedBoost = state.isPlaying ? 1.3 : 0.65;
+        for (const p of particles) {
+          p.x += p.vx * speedBoost;
+          p.y += p.vy * speedBoost;
+          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+          const alpha = (0.13 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.0012 + p.phase))) * (state.isPlaying ? 1.25 : 0.85);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.warm
+            ? `rgba(245, 185, 113, ${alpha.toFixed(3)})`
+            : `rgba(124, 196, 250, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      particleCtrl = {
+        sync() {
+          if (ambientFx && !reducedMotion && !rafId) {
+            rafId = requestAnimationFrame(loop);
+          } else if ((!ambientFx || reducedMotion) && rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+            ctx.clearRect(0, 0, w, h);
           }
         }
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
+      };
+      particleCtrl.sync();
     }
 
     function initWaveVisualizer() {
@@ -3246,6 +3806,9 @@ if (typeof document !== 'undefined') {
     });
 
     dom.shareBtn.addEventListener('click', () => shareCurrentMix());
+    if (dom.helpShareBtn) {
+      dom.helpShareBtn.addEventListener('click', () => shareCleanApp());
+    }
 
     dom.randomBtn.addEventListener('click', () => {
       const mix = {};
@@ -3262,17 +3825,41 @@ if (typeof document !== 'undefined') {
     });
 
     dom.clearBtn.addEventListener('click', () => {
+      const hasActive = TRACKS.some(t => state.tracks[t.id].on && state.tracks[t.id].val > 0);
+      const prevMix = {};
+      for (const t of TRACKS) prevMix[t.id] = state.tracks[t.id].on ? state.tracks[t.id].val : 0;
+      const prevPreset = state.activePresetId;
       const zeroMix = {};
       for (const t of TRACKS) zeroMix[t.id] = 0;
       state.loadedFromShare = false;
       markCustomScene();
       animateToMix(zeroMix);
-      showToast(getAppCopy(state.lang).toastClear);
+      if (hasActive) {
+        showToast(getAppCopy(state.lang).toastClear, {
+          onUndo: () => {
+            state.activePresetId = prevPreset;
+            dom.presetsGrid.querySelectorAll('.preset-card').forEach(c => {
+              c.classList.toggle('active', c.dataset.preset === prevPreset);
+            });
+            animateToMix(prevMix);
+            updateHeroText();
+            updateMediaSession();
+            showToast(getAppCopy(state.lang).toastRestored);
+          }
+        });
+      } else {
+        showToast(getAppCopy(state.lang).toastClear);
+      }
     });
 
     dom.ambientFxToggle.addEventListener('change', () => {
       ambientFx = dom.ambientFxToggle.checked;
       try { localStorage.setItem(STORAGE_FX, ambientFx ? '1' : '0'); } catch {}
+      if (particleCtrl) particleCtrl.sync();
+    });
+
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
     });
 
     window.addEventListener('hashchange', () => {
@@ -3293,8 +3880,15 @@ if (typeof document !== 'undefined') {
     });
 
     window.addEventListener('keydown', e => {
+      const tag = e.target && e.target.tagName;
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+        e.preventDefault();
+        if (dialog.open) dialog.close();
+        else dialog.showModal();
+        return;
+      }
       if (dialog.open) return;
-      if (e.code === 'Space' && !['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA', 'A'].includes(e.target.tagName)) {
+      if (e.code === 'Space' && !['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA', 'A'].includes(tag)) {
         e.preventDefault();
         togglePlay();
       }

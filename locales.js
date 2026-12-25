@@ -31,7 +31,14 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "moreApps": "Explore more apps by TaiOne ↗",
-    "moreAppsAria": "Explore more apps by TaiOne (opens in a new tab)"
+    "moreAppsAria": "Explore more apps by TaiOne (opens in a new tab)",
+    "shareApp": "Share SoundNest",
+    "shareAppCopied": "Link copied to clipboard",
+    "shareAppReady": "Link ready to copy below",
+    "errorNotice": "Something unexpected happened. You can reload or reset saved preferences.",
+    "errorReset": "Reset & reload",
+    "errorReload": "Reload",
+    "undo": "Undo"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -63,7 +70,14 @@ const messages = {
     "updated": "新版已下載，下次開啟時生效。",
     "updateFailed": "更新失敗，請確認連線後再試。",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）"
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "shareApp": "分享 SoundNest",
+    "shareAppCopied": "已複製正式網址",
+    "shareAppReady": "已產生連結，請於下方手動複製",
+    "errorNotice": "發生未預期的錯誤，可重新載入或重設已儲存偏好。",
+    "errorReset": "重設設定並重載",
+    "errorReload": "重新載入",
+    "undo": "復原"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -95,7 +109,14 @@ const messages = {
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页中打开）"
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页中打开）",
+    "shareApp": "分享 SoundNest",
+    "shareAppCopied": "已复制链接",
+    "shareAppReady": "请在下方手动复制链接",
+    "errorNotice": "发生未预期的错误，可重新加载或重置已保存设置。",
+    "errorReset": "重置并重载",
+    "errorReload": "重新加载",
+    "undo": "撤销"
   },
   "ja": {
     "name": "日本語",
@@ -127,7 +148,14 @@ const messages = {
     "updated": "次回起動時に新しいバージョンが適用されます。",
     "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
     "moreApps": "TaiOne のほかのアプリを見る ↗",
-    "moreAppsAria": "TaiOne のほかのアプリを見る（新しいタブで開く）"
+    "moreAppsAria": "TaiOne のほかのアプリを見る（新しいタブで開く）",
+    "shareApp": "SoundNest を共有",
+    "shareAppCopied": "リンクをコピーしました",
+    "shareAppReady": "下の欄からリンクをコピーできます",
+    "errorNotice": "予期しないエラーが発生しました。再読み込みまたは設定のリセットを試せます。",
+    "errorReset": "設定をリセット",
+    "errorReload": "再読み込み",
+    "undo": "元に戻す"
   },
   "ko": {
     "name": "한국어",
@@ -159,7 +187,14 @@ const messages = {
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
     "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열기)"
+    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열기)",
+    "shareApp": "SoundNest 공유",
+    "shareAppCopied": "링크가 복사되었습니다",
+    "shareAppReady": "아래에서 링크를 복사하세요",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
+    "errorReset": "설정 초기화",
+    "errorReload": "새로고침",
+    "undo": "실행 취소"
   },
   "es": {
     "name": "Español",
@@ -191,7 +226,14 @@ const messages = {
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
     "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
     "moreApps": "Ver más apps de TaiOne ↗",
-    "moreAppsAria": "Ver más apps de TaiOne (se abre en una pestaña nueva)"
+    "moreAppsAria": "Ver más apps de TaiOne (se abre en una pestaña nueva)",
+    "shareApp": "Compartir SoundNest",
+    "shareAppCopied": "Enlace copiado",
+    "shareAppReady": "Copia el enlace aquí abajo",
+    "errorNotice": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes guardados.",
+    "errorReset": "Restablecer",
+    "errorReload": "Recargar",
+    "undo": "Deshacer"
   },
   "pt": {
     "name": "Português",
@@ -223,7 +265,14 @@ const messages = {
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
     "moreApps": "Ver mais apps de TaiOne ↗",
-    "moreAppsAria": "Ver mais apps de TaiOne (abre em nova aba)"
+    "moreAppsAria": "Ver mais apps de TaiOne (abre em nova aba)",
+    "shareApp": "Compartilhar SoundNest",
+    "shareAppCopied": "Link copiado",
+    "shareAppReady": "Copie o link abaixo",
+    "errorNotice": "Ocorreu um erro inesperado. Recarregue ou redefina as preferências salvas.",
+    "errorReset": "Redefinir",
+    "errorReload": "Recarregar",
+    "undo": "Desfazer"
   },
   "fr": {
     "name": "Français",
@@ -255,7 +304,14 @@ const messages = {
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
     "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
     "moreApps": "Découvrir d’autres apps de TaiOne ↗",
-    "moreAppsAria": "Découvrir d’autres apps de TaiOne (ouvre un nouvel onglet)"
+    "moreAppsAria": "Découvrir d’autres apps de TaiOne (ouvre un nouvel onglet)",
+    "shareApp": "Partager SoundNest",
+    "shareAppCopied": "Lien copié",
+    "shareAppReady": "Copiez le lien ci-dessous",
+    "errorNotice": "Une erreur inattendue s’est produite. Rechargez ou réinitialisez les préférences.",
+    "errorReset": "Réinitialiser",
+    "errorReload": "Recharger",
+    "undo": "Annuler"
   },
   "de": {
     "name": "Deutsch",
@@ -287,7 +343,14 @@ const messages = {
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
     "moreApps": "Weitere Apps von TaiOne entdecken ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne entdecken (öffnet in neuem Tab)"
+    "moreAppsAria": "Weitere Apps von TaiOne entdecken (öffnet in neuem Tab)",
+    "shareApp": "SoundNest teilen",
+    "shareAppCopied": "Link kopiert",
+    "shareAppReady": "Link unten kopieren",
+    "errorNotice": "Ein unerwarteter Fehler ist aufgetreten. Neu laden oder Einstellungen zurücksetzen.",
+    "errorReset": "Zurücksetzen",
+    "errorReload": "Neu laden",
+    "undo": "Rückgängig"
   },
   "it": {
     "name": "Italiano",
@@ -319,7 +382,14 @@ const messages = {
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
     "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
     "moreApps": "Scopri altre app di TaiOne ↗",
-    "moreAppsAria": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+    "moreAppsAria": "Scopri altre app di TaiOne (si apre in una nuova scheda)",
+    "shareApp": "Condividi SoundNest",
+    "shareAppCopied": "Link copiato",
+    "shareAppReady": "Copia il link qui sotto",
+    "errorNotice": "Si è verificato un errore imprevisto. Ricarica o reimposta le preferenze salvate.",
+    "errorReset": "Reimposta",
+    "errorReload": "Ricarica",
+    "undo": "Annulla"
   },
   "ru": {
     "name": "Русский",
@@ -351,7 +421,14 @@ const messages = {
     "updated": "Новая версия будет доступна при следующем запуске.",
     "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
     "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
+    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "shareApp": "Поделиться SoundNest",
+    "shareAppCopied": "Ссылка скопирована",
+    "shareAppReady": "Скопируйте ссылку ниже",
+    "errorNotice": "Произошла непредвиденная ошибка. Перезагрузите страницу или сбросьте настройки.",
+    "errorReset": "Сбросить",
+    "errorReload": "Обновить",
+    "undo": "Отменить"
   },
   "tr": {
     "name": "Türkçe",
@@ -383,7 +460,14 @@ const messages = {
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
     "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
     "moreApps": "TaiOne’ın diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)"
+    "moreAppsAria": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)",
+    "shareApp": "SoundNest’i paylaş",
+    "shareAppCopied": "Bağlantı kopyalandı",
+    "shareAppReady": "Bağlantıyı aşağıdan kopyalayın",
+    "errorNotice": "Beklenmeyen bir hata oluştu. Yeniden yükleyin veya ayarları sıfırlayın.",
+    "errorReset": "Sıfırla",
+    "errorReload": "Yeniden yükle",
+    "undo": "Geri al"
   },
   "ar": {
     "name": "العربية",
@@ -415,7 +499,14 @@ const messages = {
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "moreApps": "اكتشف تطبيقات TaiOne الأخرى ↗",
-    "moreAppsAria": "اكتشف تطبيقات TaiOne الأخرى (تُفتح في علامة تبويب جديدة)"
+    "moreAppsAria": "اكتشف تطبيقات TaiOne الأخرى (تُفتح في علامة تبويب جديدة)",
+    "shareApp": "مشاركة SoundNest",
+    "shareAppCopied": "تم نسخ الرابط",
+    "shareAppReady": "انسخ الرابط أدناه",
+    "errorNotice": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "errorReset": "إعادة الضبط",
+    "errorReload": "إعادة التحميل",
+    "undo": "تراجع"
   },
   "hi": {
     "name": "हिन्दी",
@@ -447,7 +538,14 @@ const messages = {
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
     "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+    "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
+    "shareApp": "SoundNest साझा करें",
+    "shareAppCopied": "लिंक कॉपी हो गया",
+    "shareAppReady": "नीचे से लिंक कॉपी करें",
+    "errorNotice": "कोई अनपेक्षित त्रुटि हुई। फिर से लोड करें या सेटिंग रीसेट करें।",
+    "errorReset": "रीसेट करें",
+    "errorReload": "फिर से लोड करें",
+    "undo": "पूर्ववत करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -479,7 +577,14 @@ const messages = {
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
     "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
-    "moreAppsAria": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+    "moreAppsAria": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+    "shareApp": "SoundNest শেয়ার করুন",
+    "shareAppCopied": "লিঙ্ক কপি হয়েছে",
+    "shareAppReady": "নিচে থেকে লিঙ্ক কপি করুন",
+    "errorNotice": "অপ্রত্যাশিত ত্রুটি হয়েছে। রিলোড করুন বা সেটিংস রিসেট করুন।",
+    "errorReset": "রিসেট করুন",
+    "errorReload": "রিলোড",
+    "undo": "পূর্বাবস্থা"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -511,7 +616,14 @@ const messages = {
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
     "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
     "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Lihat aplikasi TaiOne lainnya (buka di tab baru)"
+    "moreAppsAria": "Lihat aplikasi TaiOne lainnya (buka di tab baru)",
+    "shareApp": "Bagikan SoundNest",
+    "shareAppCopied": "Tautan disalin",
+    "shareAppReady": "Salin tautan di bawah ini",
+    "errorNotice": "Terjadi kesalahan tak terduga. Muat ulang atau atur ulang preferensi.",
+    "errorReset": "Atur ulang",
+    "errorReload": "Muat ulang",
+    "undo": "Urungkan"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -543,7 +655,14 @@ const messages = {
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
     "moreApps": "Khám phá thêm ứng dụng của TaiOne ↗",
-    "moreAppsAria": "Khám phá thêm ứng dụng của TaiOne (mở trong thẻ mới)"
+    "moreAppsAria": "Khám phá thêm ứng dụng của TaiOne (mở trong thẻ mới)",
+    "shareApp": "Chia sẻ SoundNest",
+    "shareAppCopied": "Đã sao chép liên kết",
+    "shareAppReady": "Sao chép liên kết bên dưới",
+    "errorNotice": "Đã xảy ra lỗi ngoài ý muốn. Bạn có thể tải lại hoặc đặt lại tùy chọn.",
+    "errorReset": "Đặt lại",
+    "errorReload": "Tải lại",
+    "undo": "Hoàn tác"
   },
   "th": {
     "name": "ไทย",
@@ -575,7 +694,14 @@ const messages = {
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
     "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
+    "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "shareApp": "แชร์ SoundNest",
+    "shareAppCopied": "คัดลอกลิงก์แล้ว",
+    "shareAppReady": "คัดลอกลิงก์ด้านล่าง",
+    "errorNotice": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "errorReset": "รีเซ็ต",
+    "errorReload": "โหลดใหม่",
+    "undo": "เลิกทำ"
   }
 };
 
@@ -613,6 +739,7 @@ const appCopy = {
     toastPreset: name => `Preset loaded: ${name}`,
     toastRandom: "Generated a fresh ambient mix ✨",
     toastClear: "All tracks cleared",
+    toastRestored: "Previous mix restored",
     toastSharedCopied: "Mix link copied to clipboard",
     toastSharedReady: "Mix link ready to copy inside Help (?)",
     toastSharedLoaded: "Loaded mix from link",
@@ -672,6 +799,7 @@ const appCopy = {
     toastPreset: name => `已切換配方：${name}`,
     toastRandom: "已生成專屬隨機療癒聲場 ✨",
     toastClear: "已將所有音軌歸零",
+    toastRestored: "已復原先前混音比例",
     toastSharedCopied: "已複製目前配方分享連結",
     toastSharedReady: "已產生配方連結，請至「？」說明內複製",
     toastSharedLoaded: "已載入連結中的混音配方",

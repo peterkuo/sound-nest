@@ -1,0 +1,3335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#0B101E">
+  <meta name="description" content="SoundNest — zero-file procedural WebAudio white noise and study-room ambient mixer. Instant offline focus, rain sounds, and gentle sleep fade timer.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SoundNest">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>SoundNest</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg-deep: #0B101E;
+  --bg-mid: #11182D;
+  --card-bg: rgba(18, 26, 46, 0.72);
+  --card-bg-active: rgba(24, 36, 64, 0.86);
+  --card-border: rgba(148, 179, 255, 0.14);
+  --card-border-active: rgba(245, 185, 113, 0.36);
+  --text-primary: #F1F5FF;
+  --text-secondary: #9BB0D4;
+  --text-muted: #7C90B8;
+  --amber: #F5B971;
+  --amber-glow: rgba(245, 185, 113, 0.32);
+  --ice: #7CC4FA;
+  --ice-glow: rgba(124, 196, 250, 0.28);
+  --lavender: #A78BFA;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 18px 48px rgba(3, 7, 18, 0.55);
+  --transition: 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  --top-gap: 18px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep hidden attributes strictly hidden */
+[hidden], #update[hidden] {
+  display: none !important;
+}
+
+/* Ambient particle canvas background */
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Subtle radial ambient glows */
+.ambient-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.36;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.ambient-orb.orb-1 {
+  width: 44vw;
+  height: 44vw;
+  max-width: 560px;
+  max-height: 560px;
+  top: -12%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(124, 196, 250, 0.28), transparent 70%);
+}
+.ambient-orb.orb-2 {
+  width: 48vw;
+  height: 48vw;
+  max-width: 620px;
+  max-height: 620px;
+  bottom: -18%;
+  right: -10%;
+  background: radial-gradient(circle, rgba(245, 185, 113, 0.22), transparent 70%);
+}
+body.is-playing .ambient-orb {
+  opacity: 0.56;
+  transform: scale(1.06);
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(48px, calc(env(safe-area-inset-bottom, 0px) + 28px))
+    max(20px, env(safe-area-inset-left, 0px));
+}
+
+/* Top Bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--amber), var(--ice));
+  box-shadow: 0 0 12px var(--amber-glow);
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+/* Plain non-clickable version + authorship line (R042) */
+.version-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+#version {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.author-by {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lang-select {
+  min-width: 116px;
+  height: 36px;
+  padding: 0 28px 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--card-border);
+  background-color: rgba(18, 26, 46, 0.78);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+.lang-select:hover {
+  border-color: rgba(124, 196, 250, 0.42);
+  background-color: rgba(24, 36, 64, 0.9);
+}
+.lang-select option {
+  background-color: #10172A;
+  color: var(--text-primary);
+}
+
+.help-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: rgba(18, 26, 46, 0.78);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: var(--transition);
+}
+.help-btn:hover {
+  color: var(--text-primary);
+  border-color: rgba(124, 196, 250, 0.42);
+  background: rgba(24, 36, 64, 0.92);
+}
+
+/* Visible accessible keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+}
+
+/* Hero Stage */
+.hero-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(20, 30, 54, 0.84), rgba(12, 18, 34, 0.88));
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.visualizer-wrap {
+  position: relative;
+  height: 156px;
+  width: 100%;
+  border-bottom: 1px solid rgba(148, 179, 255, 0.09);
+  background: radial-gradient(ellipse at 50% 100%, rgba(124, 196, 250, 0.09), transparent 72%);
+}
+
+#waveCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-overlay-top {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: rgba(11, 16, 30, 0.62);
+  border: 1px solid rgba(148, 179, 255, 0.16);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(8px);
+  min-width: 0;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+body.is-playing .status-dot {
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+  animation: pulseDot 2.2s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.6; }
+}
+
+.engine-pill {
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: rgba(11, 16, 30, 0.56);
+  border: 1px solid rgba(148, 179, 255, 0.14);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.hero-controls {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 24px;
+}
+
+/* Master Play Button */
+.play-btn {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 185, 113, 0.45);
+  background: linear-gradient(145deg, rgba(245, 185, 113, 0.22), rgba(124, 196, 250, 0.14));
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 0 0 0 rgba(245, 185, 113, 0.25), 0 10px 26px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+.play-btn:hover {
+  transform: scale(1.05);
+  border-color: var(--amber);
+  box-shadow: 0 0 26px rgba(245, 185, 113, 0.32), 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+.play-btn:active {
+  transform: scale(0.97);
+}
+body.is-playing .play-btn {
+  background: linear-gradient(135deg, #F5B971, #E89954);
+  color: #0B101E;
+  border-color: #FFD7A3;
+  animation: breatheRing 3.6s infinite ease-in-out;
+}
+@keyframes breatheRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 185, 113, 0.36), 0 8px 24px rgba(245, 185, 113, 0.25); }
+  50% { box-shadow: 0 0 0 14px rgba(245, 185, 113, 0), 0 8px 32px rgba(245, 185, 113, 0.42); }
+}
+.play-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+.master-info {
+  min-width: 0;
+}
+.master-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.master-scene-name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.master-hint {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.master-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+}
+.vol-icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 6px;
+  border-radius: 10px;
+  transition: var(--transition);
+}
+.vol-icon-btn:hover {
+  color: var(--text-primary);
+  background: rgba(148, 179, 255, 0.12);
+}
+.vol-value {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  min-width: 38px;
+  text-align: right;
+}
+
+/* Sleep Timer Module */
+.timer-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.timer-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-height: 24px;
+}
+.timer-countdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--amber);
+  background: rgba(245, 185, 113, 0.14);
+  border: 1px solid rgba(245, 185, 113, 0.34);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  display: none;
+}
+.timer-countdown.visible {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.timer-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.timer-btn {
+  border: 1px solid var(--card-border);
+  background: rgba(11, 16, 30, 0.58);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.timer-btn:hover {
+  color: var(--text-primary);
+  border-color: rgba(124, 196, 250, 0.38);
+}
+.timer-btn.active {
+  background: rgba(245, 185, 113, 0.18);
+  border-color: rgba(245, 185, 113, 0.52);
+  color: var(--amber);
+}
+
+/* Section Headers */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 2px 12px;
+  flex-wrap: wrap;
+}
+.section-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ghost-btn {
+  border: 1px solid var(--card-border);
+  background: rgba(18, 26, 46, 0.62);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.ghost-btn:hover {
+  color: var(--text-primary);
+  border-color: rgba(124, 196, 250, 0.4);
+  background: rgba(24, 36, 64, 0.85);
+}
+
+/* Presets Grid */
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.preset-card {
+  position: relative;
+  text-align: start;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.preset-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(124, 196, 250, 0.36);
+  background: rgba(24, 36, 64, 0.85);
+}
+.preset-card.active {
+  border-color: rgba(245, 185, 113, 0.54);
+  background: linear-gradient(145deg, rgba(34, 44, 74, 0.9), rgba(20, 28, 50, 0.88));
+  box-shadow: 0 10px 26px rgba(245, 185, 113, 0.1), inset 0 0 0 1px rgba(245, 185, 113, 0.16);
+}
+.preset-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.preset-emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+.preset-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+  transition: var(--transition);
+}
+.preset-card.active .preset-dot {
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+}
+.preset-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.preset-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* 6-Track Mixer Grid */
+.mixer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.track-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: 18px 18px 16px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.track-card.tone-amber {
+  --track-accent: #F5B971;
+  --track-border: rgba(245, 185, 113, 0.38);
+  --track-soft: rgba(245, 185, 113, 0.14);
+}
+.track-card.tone-ice {
+  --track-accent: #7CC4FA;
+  --track-border: rgba(124, 196, 250, 0.38);
+  --track-soft: rgba(124, 196, 250, 0.14);
+}
+.track-card.is-on {
+  background: var(--card-bg-active);
+  border-color: var(--track-border);
+  box-shadow: 0 12px 30px rgba(3, 7, 18, 0.4);
+}
+
+.track-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.track-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.track-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: rgba(11, 16, 30, 0.56);
+  border: 1px solid rgba(148, 179, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+.track-card.is-on .track-icon-box {
+  background: var(--track-soft);
+  border-color: var(--track-border);
+  color: var(--track-accent);
+  box-shadow: 0 0 18px var(--track-soft);
+}
+.track-icon-box svg {
+  width: 21px;
+  height: 21px;
+}
+.track-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+.track-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Toggle Switch */
+.switch-btn {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(148, 179, 255, 0.24);
+  background: rgba(11, 16, 30, 0.72);
+  cursor: pointer;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.switch-btn::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: var(--transition);
+}
+.track-card.is-on .switch-btn {
+  background: var(--track-soft);
+  border-color: var(--track-accent);
+}
+.track-card.is-on .switch-btn::after {
+  transform: translateX(20px);
+  background: var(--track-accent);
+  box-shadow: 0 0 10px var(--track-accent);
+}
+
+/* Custom Range Slider */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+input[type="range"].sn-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 179, 255, 0.14);
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+input[type="range"].sn-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  border: 2px solid var(--thumb-color, var(--ice));
+  box-shadow: 0 0 12px rgba(124, 196, 250, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"].sn-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+input[type="range"].sn-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  border: 2px solid var(--thumb-color, var(--ice));
+  box-shadow: 0 0 12px rgba(124, 196, 250, 0.4);
+  cursor: pointer;
+}
+.master-slider {
+  --thumb-color: #F5B971;
+}
+.track-card.tone-amber input[type="range"].sn-slider {
+  --thumb-color: #F5B971;
+}
+.track-card.tone-ice input[type="range"].sn-slider {
+  --thumb-color: #7CC4FA;
+}
+
+.track-pct {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  min-width: 38px;
+  text-align: right;
+  transition: color 0.2s ease;
+}
+.track-card.is-on .track-pct {
+  color: var(--track-accent);
+}
+
+/* Footer Note */
+.footer-note {
+  margin-top: 26px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.footer-sep {
+  opacity: 0.4;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  max-width: calc(100vw - 32px);
+  background: rgba(20, 30, 54, 0.96);
+  border: 1px solid rgba(245, 185, 113, 0.42);
+  color: var(--text-primary);
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  z-index: 50;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Help Dialog */
+dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(86dvh, 780px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(148, 179, 255, 0.24);
+  border-radius: 20px;
+  background: #10172B;
+  color: var(--text-primary);
+  box-shadow: 0 28px 68px rgba(2, 6, 18, 0.72);
+  overflow: hidden;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog::backdrop {
+  background: rgba(5, 9, 20, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(148, 179, 255, 0.14);
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+#close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: rgba(148, 179, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#close:hover {
+  background: rgba(148, 179, 255, 0.18);
+}
+
+.dialog-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(148, 179, 255, 0.12);
+}
+.guide-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.guide-section h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ice);
+  letter-spacing: 0.02em;
+}
+.guide-section p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.guide-section p strong {
+  color: var(--text-primary);
+}
+
+.pref-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.pref-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--amber);
+}
+
+.share-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.share-fallback label {
+  font-size: 12px;
+  color: var(--amber);
+}
+.share-fallback input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 185, 113, 0.42);
+  background: #0B101E;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+#update, #offline, #allVersions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(124, 196, 250, 0.35);
+  background: rgba(124, 196, 250, 0.12);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+#offline small {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+#update:hover, #offline:hover, #allVersions:hover {
+  background: rgba(124, 196, 250, 0.22);
+}
+#updateStatus {
+  font-size: 12.5px;
+  color: var(--amber);
+}
+
+#versions {
+  border: 1px solid rgba(148, 179, 255, 0.16);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgba(11, 16, 30, 0.48);
+}
+#versions summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.current-version {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+#pastVersions {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(148, 179, 255, 0.1);
+}
+#pastVersions li span {
+  display: inline-flex;
+  gap: 10px;
+}
+#pastVersions li a {
+  color: var(--ice);
+  text-decoration: none;
+}
+#pastVersions li a:hover {
+  text-decoration: underline;
+}
+
+.dialog-footer {
+  padding: 14px 20px;
+  border-top: 1px solid rgba(148, 179, 255, 0.14);
+  background: rgba(11, 16, 30, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.dialog-footer p {
+  margin: 0;
+  line-height: 1.5;
+}
+.dialog-footer a {
+  color: var(--ice);
+  text-decoration: none;
+  align-self: flex-start;
+  padding: 2px 0;
+}
+.dialog-footer a:hover {
+  text-decoration: underline;
+}
+.dialog-footer .more-apps-link {
+  color: var(--amber);
+  font-weight: 600;
+}
+.dialog-footer pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  max-height: 180px;
+  overflow: auto;
+  border-radius: 10px;
+  background: #0B101E;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .presets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mixer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-controls {
+    grid-template-columns: auto 1fr;
+  }
+  .timer-box {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 179, 255, 0.1);
+  }
+  .timer-pills {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 580px) {
+  :root {
+    --top-gap: 14px;
+  }
+  .app-shell {
+    padding:
+      calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+      max(14px, env(safe-area-inset-right, 0px))
+      max(36px, calc(env(safe-area-inset-bottom, 0px) + 20px))
+      max(14px, env(safe-area-inset-left, 0px));
+  }
+  .topbar {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .brand-name {
+    font-size: 15.5px;
+  }
+  .lang-select {
+    min-width: 7.4rem;
+    font-size: 12.5px;
+    padding-right: 22px;
+  }
+  .visualizer-wrap {
+    height: 124px;
+  }
+  .hero-overlay-top {
+    top: 10px;
+    left: 14px;
+    right: 14px;
+  }
+  .engine-pill {
+    display: none;
+  }
+  .hero-controls {
+    padding: 16px;
+    gap: 14px;
+  }
+  .play-btn {
+    width: 58px;
+    height: 58px;
+  }
+  .master-scene-name {
+    font-size: 16.5px;
+  }
+  .presets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .preset-card {
+    padding: 12px;
+  }
+  .mixer-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .section-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb, .play-btn, .status-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-orb orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <strong class="brand-name" id="appBrand" dir="ltr">SoundNest</strong>
+        <span class="version-line" dir="ltr"><small id="version">v001 · Beta</small><span class="author-by">by TaiOne</span></span>
+      </div>
+
+      <div class="topbar-right">
+        <select id="language" class="lang-select" aria-label="Language"></select>
+        <button id="help" class="help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Visualizer & Master Console -->
+      <section class="hero-card" aria-label="Master audio console">
+        <div class="visualizer-wrap">
+          <canvas id="waveCanvas" aria-hidden="true"></canvas>
+          <div class="hero-overlay-top">
+            <div class="status-badge">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="statusText" role="status" aria-live="polite">Ready · Tap Play to begin</span>
+            </div>
+            <div class="engine-pill" id="engineBadge">WebAudio DSP · 6 Live Tracks</div>
+          </div>
+        </div>
+
+        <div class="hero-controls">
+          <button type="button" class="play-btn" id="playBtn" aria-label="Play or pause soundscape" aria-pressed="false">
+            <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+
+          <div class="master-info">
+            <div class="master-title-row">
+              <h1 class="master-scene-name" id="activeSceneTitle">🌧️ Taipei Rainy Study</h1>
+              <span class="master-hint" id="activeSceneSub">Press Play for a smooth, gentle fade-in</span>
+            </div>
+            <div class="master-vol-row">
+              <button type="button" class="vol-icon-btn" id="muteBtn" aria-label="Toggle mute" aria-pressed="false">
+                <svg id="volOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="volOffIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <line x1="23" y1="9" x2="17" y2="15"></line>
+                  <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+              </button>
+              <input type="range" id="masterSlider" class="sn-slider master-slider" min="0" max="100" value="78" aria-label="Master volume">
+              <span class="vol-value" id="masterVal">78%</span>
+            </div>
+          </div>
+
+          <div class="timer-box">
+            <div class="timer-header">
+              <span id="timerLabel">Sleep Fade Timer</span>
+              <span class="timer-countdown" id="timerCountdown" aria-live="off">⏱ 30:00</span>
+            </div>
+            <div class="timer-pills" role="group" aria-labelledby="timerLabel">
+              <button type="button" class="timer-btn active" data-minutes="0" id="timerOffBtn">Off</button>
+              <button type="button" class="timer-btn" data-minutes="15">15m</button>
+              <button type="button" class="timer-btn" data-minutes="30">30m</button>
+              <button type="button" class="timer-btn" data-minutes="60">60m</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Presets Section -->
+      <div class="section-header">
+        <h2 class="section-title" id="presetsHeading">One-Tap Presets</h2>
+      </div>
+      <section class="presets-grid" id="presetsGrid" aria-labelledby="presetsHeading"></section>
+
+      <!-- 6-Track Mixer Section -->
+      <div class="section-header">
+        <h2 class="section-title" id="mixerHeading">6-Track Live Mixer</h2>
+        <div class="section-actions">
+          <button type="button" class="ghost-btn" id="shareBtn">Share Mix</button>
+          <button type="button" class="ghost-btn" id="randomBtn">Surprise Me</button>
+          <button type="button" class="ghost-btn" id="clearBtn">Reset All</button>
+        </div>
+      </div>
+      <section class="mixer-grid" id="mixerGrid" aria-labelledby="mixerHeading"></section>
+
+      <footer class="footer-note">
+        <span id="footerLine1">100% Offline · Zero Audio Files</span>
+        <span class="footer-sep" aria-hidden="true">•</span>
+        <span id="footerLine2">Smooth 15-second fade-out before sleep timer ends</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-body">
+      <section class="guide-section">
+        <h3 id="guideAboutTitle">How SoundNest works</h3>
+        <p id="guidePlay"></p>
+        <p id="guideMix"></p>
+        <p id="guideTimer"></p>
+        <p id="guideShare"></p>
+        <p id="guideMobile"></p>
+      </section>
+
+      <section class="guide-section">
+        <h3 id="guidePrefsTitle">Preferences</h3>
+        <label class="pref-toggle">
+          <input type="checkbox" id="ambientFxToggle" checked>
+          <span id="ambientFxLabel">Floating ambient particles</span>
+        </label>
+        <div class="share-fallback" id="shareFallback" hidden>
+          <label for="shareUrlInput" id="shareUrlLabel">Copy this mix link</label>
+          <input type="text" id="shareUrlInput" readonly>
+        </div>
+      </section>
+
+      <section class="guide-section">
+    <p data-text="fixedVersion"></p>
+      </section>
+    </div>
+
+    <footer class="dialog-footer">
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a id="moreAppsLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" class="more-apps-link">Explore more apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "moreApps": "Explore more apps by TaiOne ↗",
+    "moreAppsAria": "Explore more apps by TaiOne (opens in a new tab)"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页中打开）"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "moreApps": "TaiOne のほかのアプリを見る ↗",
+    "moreAppsAria": "TaiOne のほかのアプリを見る（新しいタブで開く）"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열기)"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "moreApps": "Ver más apps de TaiOne ↗",
+    "moreAppsAria": "Ver más apps de TaiOne (se abre en una pestaña nueva)"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "moreApps": "Ver mais apps de TaiOne ↗",
+    "moreAppsAria": "Ver mais apps de TaiOne (abre em nova aba)"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "moreApps": "Découvrir d’autres apps de TaiOne ↗",
+    "moreAppsAria": "Découvrir d’autres apps de TaiOne (ouvre un nouvel onglet)"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "moreApps": "Weitere Apps von TaiOne entdecken ↗",
+    "moreAppsAria": "Weitere Apps von TaiOne entdecken (öffnet in neuem Tab)"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "moreApps": "Scopri altre app di TaiOne ↗",
+    "moreAppsAria": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "moreAppsAria": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "moreApps": "اكتشف تطبيقات TaiOne الأخرى ↗",
+    "moreAppsAria": "اكتشف تطبيقات TaiOne الأخرى (تُفتح في علامة تبويب جديدة)"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsAria": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "moreAppsAria": "Lihat aplikasi TaiOne lainnya (buka di tab baru)"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "moreApps": "Khám phá thêm ứng dụng của TaiOne ↗",
+    "moreAppsAria": "Khám phá thêm ứng dụng của TaiOne (mở trong thẻ mới)"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
+  }
+};
+
+// Beta UI copy: crafted Traditional Chinese (Taiwan) and English, falling back cleanly to English.
+const appCopy = {
+  "en": {
+    pageTitle: "SoundNest — Ambient White Noise Mixer",
+    engineBadge: "WebAudio DSP · 6 Live Tracks",
+    statusReady: "Ready · Tap Play to begin",
+    statusPlaying: "Synthesizing live audio",
+    statusPaused: "Paused · Tap to resume",
+    statusFading: "Sleep timer fading out…",
+    statusShared: "Shared mix loaded · Tap Play",
+    statusAudioError: "Audio could not start on this browser",
+    hintReady: "Press Play for a smooth, gentle fade-in",
+    hintPlaying: "Adjust any fader below to sculpt your soundscape",
+    customScene: "✨ Custom Soundscape",
+    playAria: "Play soundscape",
+    pauseAria: "Pause soundscape",
+    muteAria: "Mute master volume",
+    unmuteAria: "Unmute master volume",
+    masterVolAria: "Master volume",
+    timerLabel: "Sleep Fade Timer",
+    timerOff: "Off",
+    presetsHeading: "One-Tap Presets",
+    mixerHeading: "6-Track Live Mixer",
+    shareMix: "🔗 Share Mix",
+    randomMix: "🎲 Surprise Me",
+    clearAll: "↺ Reset All",
+    footer1: "100% Offline · Zero Audio Files",
+    footer2: "Smooth 15-second fade-out before sleep timer ends",
+    toastTimerSet: m => `Sleep timer set for ${m} min`,
+    toastTimerOff: "Sleep timer turned off",
+    toastTimerDone: "Sleep timer finished — gently faded out 🌙",
+    toastPreset: name => `Preset loaded: ${name}`,
+    toastRandom: "Generated a fresh ambient mix ✨",
+    toastClear: "All tracks cleared",
+    toastSharedCopied: "Mix link copied to clipboard",
+    toastSharedReady: "Mix link ready to copy inside Help (?)",
+    toastSharedLoaded: "Loaded mix from link",
+    guideAboutTitle: "How SoundNest works",
+    guidePlay: "<strong>Instant synthesis.</strong> Every sound is generated live in your browser with WebAudio—zero MP3 downloads and zero tracking. Press the center button or <strong>Space</strong> to play or pause.",
+    guideMix: "<strong>Presets &amp; 6 faders.</strong> Choose a one-tap scene for smooth fader transitions, or adjust individual tracks. Your last mix saves automatically on this device.",
+    guideTimer: "<strong>Sleep fade timer.</strong> Pick 15, 30, or 60 minutes. Audio fades out smoothly during the final <strong>15 seconds</strong> and suspends to save battery.",
+    guideShare: "<strong>Share a mix.</strong> Click <strong>Share Mix</strong> to copy a compact link containing your track levels. Opening the link restores that soundscape without overwriting your saved default.",
+    guideMobile: "<strong>Mobile reminder.</strong> On iPhone or iPad, turn off the physical <strong>Silent / Ring switch</strong> if you hear no sound. Lock screens or switching apps may pause browser audio.",
+    guidePrefsTitle: "Preferences",
+    ambientFxLabel: "Floating ambient particles",
+    shareUrlLabel: "Copy this mix link",
+    tracks: {
+      brown: { name: "Brown Noise", sub: "Deep warmth · Deep focus shield" },
+      pink:  { name: "Pink Noise", sub: "Balanced texture · Masks chatter" },
+      rain:  { name: "Midnight Rain", sub: "Bandpass drizzle & soft droplets" },
+      wind:  { name: "Forest Wind", sub: "Slow LFO filter sweep through pines" },
+      warm:  { name: "Warm Hum", sub: "Cozy heater & lullaby low-end" },
+      drone: { name: "Deep Drone", sub: "136.1Hz harmonic bowl resonance" }
+    },
+    presets: {
+      coding: { name: "Deep Coding", desc: "Rich brown noise & breeze for flow" },
+      taipei: { name: "Taipei Rainy Study", desc: "Window rain, gentle wind & cozy hum" },
+      sleep:  { name: "3-Min Deep Sleep", desc: "Warm hum & drone harmonics for rest" },
+      office: { name: "Office Blocker", desc: "Pink & brown noise speech masking" }
+    }
+  },
+  "zh-TW": {
+    pageTitle: "白噪音混音台 — SoundNest",
+    engineBadge: "WebAudio DSP · 6 軌即時合成",
+    statusReady: "已就緒 · 點擊開始播放",
+    statusPlaying: "即時合成播放中",
+    statusPaused: "已暫停 · 隨時繼續",
+    statusFading: "睡眠定時淡出中…",
+    statusShared: "已載入分享配方 · 點擊播放",
+    statusAudioError: "此瀏覽器暫時無法啟動音訊",
+    hintReady: "點擊播放鍵，音景將優雅淡入",
+    hintPlaying: "拖曳下方推桿，即時微調你的專屬聲場",
+    customScene: "✨ 自訂混音聲場",
+    playAria: "播放音景",
+    pauseAria: "暫停音景",
+    muteAria: "靜音總音量",
+    unmuteAria: "取消靜音",
+    masterVolAria: "總音量",
+    timerLabel: "睡眠漸弱定時",
+    timerOff: "關閉",
+    presetsHeading: "一鍵場景配方",
+    mixerHeading: "六軌即時混音台",
+    shareMix: "🔗 分享配方",
+    randomMix: "🎲 隨機靈感",
+    clearAll: "↺ 全部歸零",
+    footer1: "100% 離線可用 · 零外部音檔載入",
+    footer2: "定時結束前 15 秒平滑漸弱，溫柔不驚醒",
+    toastTimerSet: m => `已設定 ${m} 分鐘睡眠漸弱定時`,
+    toastTimerOff: "已關閉睡眠定時器",
+    toastTimerDone: "睡眠定時已到，音景已柔和淡出 🌙",
+    toastPreset: name => `已切換配方：${name}`,
+    toastRandom: "已生成專屬隨機療癒聲場 ✨",
+    toastClear: "已將所有音軌歸零",
+    toastSharedCopied: "已複製目前配方分享連結",
+    toastSharedReady: "已產生配方連結，請至「？」說明內複製",
+    toastSharedLoaded: "已載入連結中的混音配方",
+    guideAboutTitle: "使用方式",
+    guidePlay: "<strong>純程式碼即時合成。</strong> 所有聲音皆在瀏覽器內以 WebAudio 即時運算，零外部音檔、零廣告。點擊中央按鈕或按 <strong>Space</strong> 即可播放／暫停。",
+    guideMix: "<strong>場景配方與六軌推桿。</strong> 點選上方配方會以平滑動畫切換推桿，也可逐軌微調。你的混音偏好會自動保存在此裝置中。",
+    guideTimer: "<strong>睡眠漸弱定時。</strong> 支援 15、30 或 60 分鐘。倒數最後 <strong>15 秒</strong>會自動平滑淡出並暫停引擎以節省電力。",
+    guideShare: "<strong>分享配方連結。</strong> 點擊<strong>「分享配方」</strong>會把目前六軌比例與總音量編碼成精簡網址。朋友打開連結即可還原同一聲場，不會覆寫原本儲存的偏好。",
+    guideMobile: "<strong>手機與鎖屏提醒。</strong> 使用 iPhone／iPad 時若無聲音，請先確認側面<strong>實體靜音開關</strong>未開啟。鎖屏或切換 App 可能導致瀏覽器暫停音訊。",
+    guidePrefsTitle: "偏好設定",
+    ambientFxLabel: "背景呼吸漂浮粒子",
+    shareUrlLabel: "手動複製配方連結",
+    tracks: {
+      brown: { name: "棕噪音", sub: "低頻包覆 · 工程師專注神音" },
+      pink:  { name: "粉紅噪音", sub: "柔和均衡 · 隔絕人聲交談" },
+      rain:  { name: "深夜雨聲", sub: "帶通細雨 · 隨機雨滴敲窗" },
+      wind:  { name: "微風穿林", sub: "慢速 LFO 掃頻 · 森林呼吸" },
+      warm:  { name: "暖爐低頻", sub: "吹風機／暖氣 · 哄睡安心感" },
+      drone: { name: "冥想頌缽", sub: "136.1Hz 泛音和聲 · 沉澱思緒" }
+    },
+    presets: {
+      coding: { name: "深度寫程式", desc: "厚實棕噪音＋微風，進入心流" },
+      taipei: { name: "台北雨夜自習室", desc: "窗外細雨、微風與溫暖低頻" },
+      sleep:  { name: "3 分鐘極速助眠", desc: "暖爐低頻＋頌缽泛音，快速放空" },
+      office: { name: "隔絕辦公室雜音", desc: "粉紅＋棕噪音雙層遮蔽人聲" }
+    }
+  }
+};
+
+function getAppCopy(lang) {
+  return appCopy[lang] || appCopy.en;
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, appCopy, getAppCopy, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Core data definitions (shared with Node smoke tests via CommonJS export guard).
+const TRACKS = [
+  {
+    id: 'brown',
+    code: 'b',
+    tone: 'amber',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0 2 3 2 0"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0" opacity="0.55"/></svg>'
+  },
+  {
+    id: 'pink',
+    code: 'p',
+    tone: 'ice',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="12" x2="4" y2="12"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="16" y1="9" x2="16" y2="15"/><line x1="20" y1="11" x2="20" y2="13"/></svg>'
+  },
+  {
+    id: 'rain',
+    code: 'r',
+    tone: 'ice',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 14a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 6.6 4 4 0 0 0 6.5 14h11z"/><line x1="8" y1="17" x2="7" y2="20"/><line x1="12" y1="17" x2="11" y2="21"/><line x1="16" y1="17" x2="15" y2="20"/></svg>'
+  },
+  {
+    id: 'wind',
+    code: 'w',
+    tone: 'ice',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2"/><path d="M12.59 19.41A2 2 0 1 0 14 16H2"/><path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/></svg>'
+  },
+  {
+    id: 'warm',
+    code: 'h',
+    tone: 'amber',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.5 0 7-3.2 7-7.2 0-3.2-2-6.1-4.8-8.8-.3 2.2-1.5 3.4-2.8 4.2C10.8 7.4 10 5 10.6 2 7.2 4.8 5 8.5 5 14.8 5 18.8 7.5 22 12 22z"/></svg>'
+  },
+  {
+    id: 'drone',
+    code: 'd',
+    tone: 'amber',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity="0.65"/><circle cx="12" cy="12" r="10" opacity="0.32"/></svg>'
+  }
+];
+
+const PRESETS = [
+  {
+    id: 'coding',
+    emoji: '🎧',
+    mix: { brown: 74, pink: 24, rain: 0, wind: 18, warm: 0, drone: 14 }
+  },
+  {
+    id: 'taipei',
+    emoji: '🌧️',
+    mix: { brown: 38, pink: 0, rain: 78, wind: 30, warm: 20, drone: 0 }
+  },
+  {
+    id: 'sleep',
+    emoji: '🌙',
+    mix: { brown: 56, pink: 0, rain: 22, wind: 0, warm: 66, drone: 34 }
+  },
+  {
+    id: 'office',
+    emoji: '☕',
+    mix: { brown: 48, pink: 76, rain: 26, wind: 14, warm: 0, drone: 0 }
+  }
+];
+
+function clampPercent(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(100, Math.round(num)));
+}
+
+function encodeMixHash(tracks, masterVol) {
+  const parts = [];
+  for (const t of TRACKS) {
+    const st = tracks[t.id];
+    const v = st && st.on ? clampPercent(st.val) : 0;
+    if (v > 0) parts.push(t.code + v);
+  }
+  const mv = clampPercent(masterVol);
+  if (mv !== 78) parts.push('m' + mv);
+  return parts.length ? '#' + parts.join('-') : '';
+}
+
+function decodeMixHash(rawHash) {
+  if (!rawHash || typeof rawHash !== 'string') return null;
+  const clean = rawHash.replace(/^#/, '').trim();
+  if (!clean) return null;
+
+  const codeToId = Object.fromEntries(TRACKS.map(t => [t.code, t.id]));
+  const knownIds = new Set(TRACKS.map(t => t.id));
+  const resultTracks = {};
+  let masterVol = null;
+  let presetId = null;
+  let matched = false;
+
+  if (clean.includes('=')) {
+    const params = new URLSearchParams(clean);
+    const p = params.get('preset');
+    const found = PRESETS.find(item => item.id === p);
+    if (found) {
+      presetId = found.id;
+      for (const t of TRACKS) {
+        const v = clampPercent(found.mix[t.id] || 0);
+        resultTracks[t.id] = { on: v > 0, val: v };
+      }
+      matched = true;
+    }
+    for (const [k, v] of params.entries()) {
+      if (knownIds.has(k)) {
+        const pct = clampPercent(v);
+        resultTracks[k] = { on: pct > 0, val: pct };
+        matched = true;
+      } else if (k === 'master' || k === 'm') {
+        masterVol = clampPercent(v);
+        matched = true;
+      }
+    }
+  } else {
+    for (const token of clean.split('-')) {
+      const m = /^([bprwhdm])(\d{1,3})$/.exec(token);
+      if (!m) continue;
+      const code = m[1];
+      const pct = clampPercent(m[2]);
+      if (code === 'm') {
+        masterVol = pct;
+      } else if (codeToId[code]) {
+        resultTracks[codeToId[code]] = { on: pct > 0, val: pct };
+      }
+      matched = true;
+    }
+  }
+
+  if (!matched) return null;
+  const tracks = {};
+  for (const t of TRACKS) {
+    tracks[t.id] = resultTracks[t.id] || { on: false, val: 0 };
+  }
+  return { tracks, masterVol, presetId };
+}
+
+// Exposed global state flag for site.js update guard (do not reload while playing).
+let isPlaying = false;
+
+if (typeof module !== 'undefined') {
+  module.exports = { TRACKS, PRESETS, clampPercent, encodeMixHash, decodeMixHash };
+}
+
+if (typeof document !== 'undefined') {
+  (() => {
+    const STORAGE_LANG = 'sound-nest.language';
+    const STORAGE_MIX = 'sound-nest.mix.v1';
+    const STORAGE_FX = 'sound-nest.ambient-fx';
+    const VERSION_DISPLAY = RELEASE + ' · Beta';
+
+    const el = id => document.getElementById(id);
+    const language = el('language');
+    const dialog = el('helpDialog');
+
+    let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+    try { choice ||= matchLanguage(localStorage.getItem('archive:sound-nest:v001:' + STORAGE_LANG)); } catch {}
+
+    let ambientFx = true;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try {
+      const savedFx = localStorage.getItem('archive:sound-nest:v001:' + STORAGE_FX);
+      if (savedFx === '0') ambientFx = false;
+      else if (savedFx === '1') ambientFx = true;
+      else if (reducedMotion) ambientFx = false;
+    } catch {
+      if (reducedMotion) ambientFx = false;
+    }
+
+    const state = {
+      lang: 'en',
+      isPlaying: false,
+      masterVol: 78,
+      isMuted: false,
+      activePresetId: 'taipei',
+      loadedFromShare: false,
+      audioError: false,
+      tracks: {
+        brown: { on: true, val: 38 },
+        pink:  { on: false, val: 0 },
+        rain:  { on: true, val: 78 },
+        wind:  { on: true, val: 30 },
+        warm:  { on: true, val: 20 },
+        drone: { on: false, val: 0 }
+      },
+      timerMinutes: 0,
+      timerRemainingSec: 0,
+      timerInterval: null,
+      isFadingOut: false
+    };
+
+    function loadSavedMix() {
+      try {
+        const raw = localStorage.getItem('archive:sound-nest:v001:' + STORAGE_MIX);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        if (typeof parsed.masterVol === 'number') state.masterVol = clampPercent(parsed.masterVol);
+        if (parsed.tracks && typeof parsed.tracks === 'object') {
+          for (const t of TRACKS) {
+            const item = parsed.tracks[t.id];
+            if (item && typeof item === 'object') {
+              const val = clampPercent(item.val);
+              state.tracks[t.id] = { on: Boolean(item.on) && val > 0, val };
+            }
+          }
+        }
+        state.activePresetId = PRESETS.some(p => p.id === parsed.activePresetId) ? parsed.activePresetId : null;
+      } catch {}
+    }
+
+    function saveMix() {
+      if (state.loadedFromShare) return;
+      try {
+        localStorage.setItem('archive:sound-nest:v001:' + STORAGE_MIX, JSON.stringify({
+          masterVol: state.masterVol,
+          activePresetId: state.activePresetId,
+          tracks: state.tracks
+        }));
+      } catch {}
+    }
+
+    // Load saved preferences first, then apply shared hash (without overwriting saved default).
+    loadSavedMix();
+    const sharedMix = decodeMixHash(location.hash);
+    if (sharedMix) {
+      state.loadedFromShare = true;
+      state.tracks = sharedMix.tracks;
+      state.activePresetId = sharedMix.presetId;
+      if (sharedMix.masterVol !== null) state.masterVol = sharedMix.masterVol;
+    }
+
+    // ============================================================
+    // Pure Procedural WebAudio Synthesis Engine (0KB external)
+    // ============================================================
+    class SoundNestEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.analyser = null;
+        this.trackGains = {};
+        this.initialized = false;
+        this.suspendTimer = null;
+      }
+
+      init() {
+        if (this.initialized) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) throw Error('WebAudio unavailable');
+        this.ctx = new AudioCtx();
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.0001;
+
+        const compressor = this.ctx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 24;
+        compressor.ratio.value = 4;
+        compressor.attack.value = 0.015;
+        compressor.release.value = 0.25;
+
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 256;
+        this.analyser.smoothingTimeConstant = 0.85;
+
+        this.masterGain.connect(compressor);
+        compressor.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+
+        this._buildBrownNoise();
+        this._buildPinkNoise();
+        this._buildRain();
+        this._buildWind();
+        this._buildWarmHum();
+        this._buildDeepDrone();
+
+        this.initialized = true;
+      }
+
+      _makeTrackGain(id) {
+        const g = this.ctx.createGain();
+        g.gain.value = 0;
+        g.connect(this.masterGain);
+        this.trackGains[id] = g;
+        return g;
+      }
+
+      _createLoopSource(buffer) {
+        const source = this.ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.start();
+        return source;
+      }
+
+      _generateWhiteBuffer(seconds = 4) {
+        const sr = this.ctx.sampleRate;
+        const len = sr * seconds;
+        const buf = this.ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+        return buf;
+      }
+
+      _generatePinkBuffer(seconds = 4) {
+        const sr = this.ctx.sampleRate;
+        const len = sr * seconds;
+        const buf = this.ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+            b6 = white * 0.115926;
+          }
+        }
+        return buf;
+      }
+
+      _generateBrownBuffer(seconds = 4) {
+        const sr = this.ctx.sampleRate;
+        const len = sr * seconds;
+        const buf = this.ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          let lastOut = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.022 * white) / 1.022;
+            data[i] = lastOut * 2.8;
+          }
+        }
+        return buf;
+      }
+
+      _buildBrownNoise() {
+        const out = this._makeTrackGain('brown');
+        const node = this._createLoopSource(this._generateBrownBuffer(5));
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 420;
+        lp.Q.value = 0.7;
+        node.connect(lp);
+        lp.connect(out);
+      }
+
+      _buildPinkNoise() {
+        const out = this._makeTrackGain('pink');
+        const node = this._createLoopSource(this._generatePinkBuffer(5));
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 2200;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 110;
+        node.connect(hp);
+        hp.connect(lp);
+        lp.connect(out);
+      }
+
+      _buildRain() {
+        const out = this._makeTrackGain('rain');
+        const srcSteady = this._createLoopSource(this._generateWhiteBuffer(4));
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1250;
+        bp.Q.value = 0.55;
+        const steadyGain = this.ctx.createGain();
+        steadyGain.gain.value = 0.22;
+
+        const lfo = this.ctx.createOscillator();
+        lfo.frequency.value = 0.14;
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = 0.04;
+        lfo.connect(lfoGain);
+        lfoGain.connect(steadyGain.gain);
+        lfo.start();
+
+        srcSteady.connect(bp);
+        bp.connect(steadyGain);
+        steadyGain.connect(out);
+
+        const sr = this.ctx.sampleRate;
+        const len = sr * 5;
+        const dropBuf = this.ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = dropBuf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            if (Math.random() < 0.0016) {
+              const amp = 0.25 + Math.random() * 0.75;
+              for (let k = 0; k < 42 && i + k < len; k++) {
+                d[i + k] += (Math.random() * 2 - 1) * amp * Math.exp(-k / 11);
+              }
+            }
+          }
+        }
+        const srcDrop = this._createLoopSource(dropBuf);
+        const dropBp = this.ctx.createBiquadFilter();
+        dropBp.type = 'bandpass';
+        dropBp.frequency.value = 2600;
+        dropBp.Q.value = 1.8;
+        const dropGain = this.ctx.createGain();
+        dropGain.gain.value = 0.34;
+        srcDrop.connect(dropBp);
+        dropBp.connect(dropGain);
+        dropGain.connect(out);
+      }
+
+      _buildWind() {
+        const out = this._makeTrackGain('wind');
+        const node = this._createLoopSource(this._generatePinkBuffer(5));
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 460;
+        bp.Q.value = 3.2;
+
+        const lfo1 = this.ctx.createOscillator();
+        lfo1.type = 'sine';
+        lfo1.frequency.value = 0.095;
+        const lfo1Depth = this.ctx.createGain();
+        lfo1Depth.gain.value = 210;
+        lfo1.connect(lfo1Depth);
+        lfo1Depth.connect(bp.frequency);
+        lfo1.start();
+
+        const lfo2 = this.ctx.createOscillator();
+        lfo2.type = 'sine';
+        lfo2.frequency.value = 0.037;
+        const lfo2Depth = this.ctx.createGain();
+        lfo2Depth.gain.value = 95;
+        lfo2.connect(lfo2Depth);
+        lfo2Depth.connect(bp.frequency);
+        lfo2.start();
+
+        const windGain = this.ctx.createGain();
+        windGain.gain.value = 1.45;
+        node.connect(bp);
+        bp.connect(windGain);
+        windGain.connect(out);
+      }
+
+      _buildWarmHum() {
+        const out = this._makeTrackGain('warm');
+        const node = this._createLoopSource(this._generateBrownBuffer(4));
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 155;
+        lp.Q.value = 1.2;
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.value = 0.85;
+        node.connect(lp);
+        lp.connect(noiseGain);
+        noiseGain.connect(out);
+
+        const osc1 = this.ctx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.value = 68;
+        const g1 = this.ctx.createGain();
+        g1.gain.value = 0.09;
+        osc1.connect(g1);
+        g1.connect(out);
+        osc1.start();
+
+        const osc2 = this.ctx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.value = 136;
+        const lp2 = this.ctx.createBiquadFilter();
+        lp2.type = 'lowpass';
+        lp2.frequency.value = 190;
+        const g2 = this.ctx.createGain();
+        g2.gain.value = 0.035;
+        osc2.connect(lp2);
+        lp2.connect(g2);
+        g2.connect(out);
+        osc2.start();
+      }
+
+      _buildDeepDrone() {
+        const out = this._makeTrackGain('drone');
+        const droneBus = this.ctx.createGain();
+        droneBus.gain.value = 0.24;
+
+        const lfo = this.ctx.createOscillator();
+        lfo.frequency.value = 0.08;
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = 0.055;
+        lfo.connect(lfoGain);
+        lfoGain.connect(droneBus.gain);
+        lfo.start();
+
+        const partials = [
+          { freq: 136.1, gain: 0.42 },
+          { freq: 136.65, gain: 0.24 },
+          { freq: 204.15, gain: 0.16 },
+          { freq: 272.2, gain: 0.11 },
+          { freq: 408.3, gain: 0.04 }
+        ];
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 720;
+
+        for (const p of partials) {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = p.freq;
+          const g = this.ctx.createGain();
+          g.gain.value = p.gain;
+          osc.connect(g);
+          g.connect(lp);
+          osc.start();
+        }
+
+        lp.connect(droneBus);
+        droneBus.connect(out);
+      }
+
+      async setPlaying(playing) {
+        clearTimeout(this.suspendTimer);
+        if (playing) {
+          this.init();
+          if (this.ctx.state === 'suspended') await this.ctx.resume();
+          this.syncAllTracks(0.08);
+          this.setMasterVolume(state.isMuted ? 0 : state.masterVol / 100, 0.35);
+        } else if (this.initialized) {
+          this.setMasterVolume(0, 0.22);
+          // Suspend audio graph after fade-out to save battery (no silent keepalive).
+          this.suspendTimer = setTimeout(() => {
+            if (!state.isPlaying && this.ctx && this.ctx.state === 'running') {
+              this.ctx.suspend().catch(() => {});
+            }
+          }, 650);
+        }
+      }
+
+      setMasterVolume(norm, timeConst = 0.06) {
+        if (!this.initialized) return;
+        const now = this.ctx.currentTime;
+        const target = Math.max(0.0001, Math.min(1, norm * norm * 0.95));
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(norm <= 0.001 ? 0.0001 : target, now, timeConst);
+      }
+
+      setTrackLevel(id, on, val0to100, timeConst = 0.06) {
+        if (!this.initialized || !this.trackGains[id]) return;
+        const now = this.ctx.currentTime;
+        const norm = on ? val0to100 / 100 : 0;
+        const gain = norm <= 0 ? 0 : Math.pow(norm, 1.35) * 0.75;
+        this.trackGains[id].gain.cancelScheduledValues(now);
+        this.trackGains[id].gain.setTargetAtTime(gain, now, timeConst);
+      }
+
+      syncAllTracks(timeConst = 0.06) {
+        for (const t of TRACKS) {
+          const st = state.tracks[t.id];
+          this.setTrackLevel(t.id, st.on, st.val, timeConst);
+        }
+      }
+
+      getFrequencyData(targetArray) {
+        if (!this.initialized || !this.analyser || this.ctx.state !== 'running') return false;
+        this.analyser.getByteFrequencyData(targetArray);
+        return true;
+      }
+    }
+
+    const engine = new SoundNestEngine();
+
+    // ============================================================
+    // DOM References & UI Helpers
+    // ============================================================
+    const dom = {
+      version: el('version'),
+      playBtn: el('playBtn'),
+      playIcon: el('playIcon'),
+      pauseIcon: el('pauseIcon'),
+      statusText: el('statusText'),
+      engineBadge: el('engineBadge'),
+      activeSceneTitle: el('activeSceneTitle'),
+      activeSceneSub: el('activeSceneSub'),
+      masterSlider: el('masterSlider'),
+      masterVal: el('masterVal'),
+      muteBtn: el('muteBtn'),
+      volOnIcon: el('volOnIcon'),
+      volOffIcon: el('volOffIcon'),
+      timerLabel: el('timerLabel'),
+      timerOffBtn: el('timerOffBtn'),
+      timerCountdown: el('timerCountdown'),
+      presetsHeading: el('presetsHeading'),
+      presetsGrid: el('presetsGrid'),
+      mixerHeading: el('mixerHeading'),
+      mixerGrid: el('mixerGrid'),
+      shareBtn: el('shareBtn'),
+      randomBtn: el('randomBtn'),
+      clearBtn: el('clearBtn'),
+      footerLine1: el('footerLine1'),
+      footerLine2: el('footerLine2'),
+      toast: el('toast'),
+      ambientFxToggle: el('ambientFxToggle'),
+      ambientFxLabel: el('ambientFxLabel'),
+      shareFallback: el('shareFallback'),
+      shareUrlLabel: el('shareUrlLabel'),
+      shareUrlInput: el('shareUrlInput'),
+      guideAboutTitle: el('guideAboutTitle'),
+      guidePlay: el('guidePlay'),
+      guideMix: el('guideMix'),
+      guideTimer: el('guideTimer'),
+      guideShare: el('guideShare'),
+      guideMobile: el('guideMobile'),
+      guidePrefsTitle: el('guidePrefsTitle'),
+      moreAppsLink: el('moreAppsLink')
+    };
+
+    dom.version.textContent = VERSION_DISPLAY;
+    dom.ambientFxToggle.checked = ambientFx;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toast.textContent = msg;
+      dom.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2600);
+    }
+
+    function updateSliderFill(slider, color) {
+      const pct = clampPercent(slider.value);
+      slider.style.background =
+        `linear-gradient(90deg, ${color} 0%, ${color} ${pct}%, rgba(148, 179, 255, 0.14) ${pct}%, rgba(148, 179, 255, 0.14) 100%)`;
+    }
+
+    function buildPresetsDOM() {
+      dom.presetsGrid.innerHTML = PRESETS.map(p => `
+        <button type="button" class="preset-card ${state.activePresetId === p.id ? 'active' : ''}" data-preset="${p.id}">
+          <div class="preset-top">
+            <span class="preset-emoji" aria-hidden="true">${p.emoji}</span>
+            <span class="preset-dot" aria-hidden="true"></span>
+          </div>
+          <div class="preset-name" data-preset-name="${p.id}"></div>
+          <div class="preset-desc" data-preset-desc="${p.id}"></div>
+        </button>
+      `).join('');
+
+      dom.presetsGrid.querySelectorAll('.preset-card').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+    }
+
+    function buildMixerDOM() {
+      dom.mixerGrid.innerHTML = TRACKS.map(t => {
+        const st = state.tracks[t.id];
+        return `
+          <article class="track-card tone-${t.tone} ${st.on && st.val > 0 ? 'is-on' : ''}" data-track="${t.id}">
+            <div class="track-head">
+              <div class="track-meta">
+                <div class="track-icon-box" aria-hidden="true">${t.icon}</div>
+                <div>
+                  <div class="track-title" data-track-name="${t.id}"></div>
+                  <div class="track-sub" data-track-sub="${t.id}"></div>
+                </div>
+              </div>
+              <button type="button" class="switch-btn" data-toggle="${t.id}" aria-pressed="${st.on && st.val > 0}"></button>
+            </div>
+            <div class="slider-row">
+              <input type="range" class="sn-slider" data-slider="${t.id}" min="0" max="100" value="${st.val}">
+              <span class="track-pct" data-pct="${t.id}">${st.on ? st.val : 0}%</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      for (const t of TRACKS) {
+        const card = dom.mixerGrid.querySelector(`[data-track="${t.id}"]`);
+        const toggle = card.querySelector(`[data-toggle="${t.id}"]`);
+        const slider = card.querySelector(`[data-slider="${t.id}"]`);
+
+        toggle.addEventListener('click', () => {
+          const st = state.tracks[t.id];
+          st.on = !st.on;
+          if (st.on && st.val === 0) st.val = 48;
+          state.loadedFromShare = false;
+          markCustomScene();
+          syncTrackUI(t.id);
+          saveMix();
+          engine.setTrackLevel(t.id, st.on, st.val);
+          if (st.on && !state.isPlaying) togglePlay(true);
+        });
+
+        slider.addEventListener('input', () => {
+          const val = clampPercent(slider.value);
+          const st = state.tracks[t.id];
+          st.val = val;
+          st.on = val > 0;
+          state.loadedFromShare = false;
+          markCustomScene();
+          syncTrackUI(t.id);
+          saveMix();
+          engine.setTrackLevel(t.id, st.on, st.val, 0.03);
+        });
+
+        syncTrackUI(t.id);
+      }
+    }
+
+    function syncTrackUI(id) {
+      const t = TRACKS.find(item => item.id === id);
+      const st = state.tracks[id];
+      const card = dom.mixerGrid.querySelector(`[data-track="${id}"]`);
+      if (!card) return;
+      const slider = card.querySelector(`[data-slider="${id}"]`);
+      const pct = card.querySelector(`[data-pct="${id}"]`);
+      const toggle = card.querySelector(`[data-toggle="${id}"]`);
+
+      const active = st.on && st.val > 0;
+      card.classList.toggle('is-on', active);
+      toggle.setAttribute('aria-pressed', String(active));
+      slider.value = String(st.val);
+      pct.textContent = `${active ? st.val : 0}%`;
+
+      const color = t.tone === 'amber' ? '#F5B971' : '#7CC4FA';
+      updateSliderFill(slider, active ? color : 'rgba(148, 179, 255, 0.25)');
+    }
+
+    function markCustomScene() {
+      if (state.activePresetId !== null) {
+        state.activePresetId = null;
+        dom.presetsGrid.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+        updateHeroText();
+      }
+    }
+
+    function updateMediaSession() {
+      if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+      try {
+        const copy = getAppCopy(state.lang);
+        const scene = state.activePresetId
+          ? PRESETS.find(p => p.id === state.activePresetId)
+          : null;
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: scene ? copy.presets[scene.id].name : copy.customScene.replace(/^[^\s]+\s*/, ''),
+          artist: 'SoundNest',
+          album: copy.engineBadge
+        });
+        navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+        navigator.mediaSession.setActionHandler('play', () => togglePlay(true));
+        navigator.mediaSession.setActionHandler('pause', () => togglePlay(false));
+      } catch {}
+    }
+
+    function updateHeroText() {
+      const copy = getAppCopy(state.lang);
+      if (state.audioError) {
+        dom.statusText.textContent = copy.statusAudioError;
+      } else if (state.isFadingOut) {
+        dom.statusText.textContent = copy.statusFading;
+      } else if (state.isPlaying) {
+        dom.statusText.textContent = copy.statusPlaying;
+      } else if (state.loadedFromShare && !engine.initialized) {
+        dom.statusText.textContent = copy.statusShared;
+      } else {
+        dom.statusText.textContent = engine.initialized ? copy.statusPaused : copy.statusReady;
+      }
+
+      if (state.activePresetId) {
+        const p = PRESETS.find(x => x.id === state.activePresetId);
+        dom.activeSceneTitle.textContent = `${p.emoji} ${copy.presets[p.id].name}`;
+      } else {
+        dom.activeSceneTitle.textContent = copy.customScene;
+      }
+      dom.activeSceneSub.textContent = state.isPlaying ? copy.hintPlaying : copy.hintReady;
+      dom.playBtn.setAttribute('aria-label', state.isPlaying ? copy.pauseAria : copy.playAria);
+      dom.playBtn.setAttribute('aria-pressed', String(state.isPlaying));
+      dom.muteBtn.setAttribute('aria-label', state.isMuted ? copy.unmuteAria : copy.muteAria);
+      dom.muteBtn.setAttribute('aria-pressed', String(state.isMuted));
+      dom.masterSlider.setAttribute('aria-label', copy.masterVolAria);
+    }
+
+    // ============================================================
+    // 18-Language Framework + Beta zh-TW / en Copy
+    // ============================================================
+    language.add(new Option('', 'auto'));
+    for (const [code, text] of Object.entries(messages)) {
+      language.add(new Option(text.name, code));
+    }
+
+    function translate() {
+      const code = choice || detectLanguage(navigator.languages, navigator.language);
+      state.lang = code;
+      const t = messages[code];
+      const copy = getAppCopy(code);
+
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+      document.title = copy.pageTitle;
+      language.options[0].textContent = t.auto;
+      language.value = choice || 'auto';
+
+      for (const id of ['language', 'help', 'close']) {
+        el(id).setAttribute('aria-label', t[id]);
+      }
+      for (const node of document.querySelectorAll('[data-text]')) {
+        const key = node.dataset.text;
+        if (t[key]) node.textContent = t[key];
+      }
+
+      dom.engineBadge.textContent = copy.engineBadge;
+      dom.timerLabel.textContent = copy.timerLabel;
+      dom.timerOffBtn.textContent = copy.timerOff;
+      dom.presetsHeading.textContent = copy.presetsHeading;
+      dom.mixerHeading.textContent = copy.mixerHeading;
+      dom.shareBtn.textContent = copy.shareMix;
+      dom.randomBtn.textContent = copy.randomMix;
+      dom.clearBtn.textContent = copy.clearAll;
+      dom.footerLine1.textContent = copy.footer1;
+      dom.footerLine2.textContent = copy.footer2;
+      dom.guideAboutTitle.textContent = copy.guideAboutTitle;
+      dom.guidePlay.innerHTML = copy.guidePlay;
+      dom.guideMix.innerHTML = copy.guideMix;
+      dom.guideTimer.innerHTML = copy.guideTimer;
+      dom.guideShare.innerHTML = copy.guideShare;
+      dom.guideMobile.innerHTML = copy.guideMobile;
+      dom.guidePrefsTitle.textContent = copy.guidePrefsTitle;
+      dom.ambientFxLabel.textContent = copy.ambientFxLabel;
+      dom.shareUrlLabel.textContent = copy.shareUrlLabel;
+      dom.moreAppsLink.textContent = t.moreApps;
+      dom.moreAppsLink.setAttribute('aria-label', t.moreAppsAria);
+
+      for (const p of PRESETS) {
+        const n = dom.presetsGrid.querySelector(`[data-preset-name="${p.id}"]`);
+        const d = dom.presetsGrid.querySelector(`[data-preset-desc="${p.id}"]`);
+        if (n) n.textContent = copy.presets[p.id].name;
+        if (d) d.textContent = copy.presets[p.id].desc;
+      }
+
+      for (const tr of TRACKS) {
+        const label = copy.tracks[tr.id];
+        const n = dom.mixerGrid.querySelector(`[data-track-name="${tr.id}"]`);
+        const s = dom.mixerGrid.querySelector(`[data-track-sub="${tr.id}"]`);
+        const toggle = dom.mixerGrid.querySelector(`[data-toggle="${tr.id}"]`);
+        const slider = dom.mixerGrid.querySelector(`[data-slider="${tr.id}"]`);
+        if (n) n.textContent = label.name;
+        if (s) s.textContent = label.sub;
+        if (toggle) toggle.setAttribute('aria-label', label.name);
+        if (slider) slider.setAttribute('aria-label', label.name);
+      }
+
+      updateHeroText();
+      updateMediaSession();
+    }
+
+    language.onchange = () => {
+      choice = matchLanguage(language.value);
+      try {
+        if (choice) localStorage.setItem('archive:sound-nest:v001:' + STORAGE_LANG, choice);
+        else localStorage.removeItem('archive:sound-nest:v001:' + STORAGE_LANG);
+      } catch {}
+      if (location.protocol !== 'file:') {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      }
+      translate();
+    };
+    window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+    el('help').onclick = () => dialog.showModal();
+
+    // ============================================================
+    // Smooth Fader Interpolation
+    // ============================================================
+    let animFrameMix = null;
+    function animateToMix(targetMix) {
+      if (animFrameMix) cancelAnimationFrame(animFrameMix);
+
+      const startVals = {};
+      for (const t of TRACKS) {
+        startVals[t.id] = state.tracks[t.id].on ? state.tracks[t.id].val : 0;
+      }
+
+      const duration = reducedMotion ? 1 : 520;
+      const startTime = performance.now();
+
+      function step(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - progress, 3);
+
+        for (const t of TRACKS) {
+          const from = startVals[t.id];
+          const to = clampPercent(targetMix[t.id] || 0);
+          const cur = Math.round(from + (to - from) * ease);
+          state.tracks[t.id].val = cur;
+          state.tracks[t.id].on = cur > 0;
+          syncTrackUI(t.id);
+          engine.setTrackLevel(t.id, cur > 0, cur, 0.05);
+        }
+
+        if (progress < 1) {
+          animFrameMix = requestAnimationFrame(step);
+        } else {
+          animFrameMix = null;
+          saveMix();
+        }
+      }
+      animFrameMix = requestAnimationFrame(step);
+    }
+
+    function applyPreset(presetId) {
+      const preset = PRESETS.find(p => p.id === presetId);
+      if (!preset) return;
+      state.loadedFromShare = false;
+      state.activePresetId = presetId;
+      dom.presetsGrid.querySelectorAll('.preset-card').forEach(c => {
+        c.classList.toggle('active', c.dataset.preset === presetId);
+      });
+      animateToMix(preset.mix);
+      if (!state.isPlaying) togglePlay(true);
+      updateHeroText();
+      updateMediaSession();
+      showToast(getAppCopy(state.lang).toastPreset(`${preset.emoji} ${getAppCopy(state.lang).presets[preset.id].name}`));
+    }
+
+    // ============================================================
+    // Playback, Master Volume, Timer & Share Link
+    // ============================================================
+    async function togglePlay(forceState) {
+      const next = typeof forceState === 'boolean' ? forceState : !state.isPlaying;
+      state.isPlaying = next;
+      isPlaying = next;
+      state.isFadingOut = false;
+      state.audioError = false;
+
+      document.body.classList.toggle('is-playing', next);
+      dom.playIcon.hidden = next;
+      dom.pauseIcon.hidden = !next;
+      updateHeroText();
+
+      try {
+        await engine.setPlaying(next);
+      } catch {
+        state.isPlaying = false;
+        isPlaying = false;
+        state.audioError = true;
+        document.body.classList.remove('is-playing');
+        dom.playIcon.hidden = false;
+        dom.pauseIcon.hidden = true;
+        updateHeroText();
+      }
+      updateMediaSession();
+    }
+
+    function updateMasterUI() {
+      const effective = state.isMuted ? 0 : state.masterVol;
+      dom.masterVal.textContent = `${effective}%`;
+      dom.masterSlider.value = String(state.masterVol);
+      const silent = state.isMuted || state.masterVol === 0;
+      dom.volOnIcon.hidden = silent;
+      dom.volOffIcon.hidden = !silent;
+      updateSliderFill(dom.masterSlider, state.isMuted ? 'rgba(148,179,255,0.28)' : '#F5B971');
+      if (state.isPlaying && !state.isFadingOut) {
+        engine.setMasterVolume(effective / 100, 0.05);
+      }
+      updateHeroText();
+    }
+
+    function renderTimerDisplay() {
+      const m = Math.floor(state.timerRemainingSec / 60);
+      const s = state.timerRemainingSec % 60;
+      dom.timerCountdown.textContent = `⏱ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setSleepTimer(minutes) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerMinutes = minutes;
+      state.isFadingOut = false;
+
+      document.querySelectorAll('.timer-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.minutes) === minutes);
+      });
+
+      const copy = getAppCopy(state.lang);
+      if (minutes === 0) {
+        state.timerRemainingSec = 0;
+        dom.timerCountdown.classList.remove('visible');
+        if (state.isPlaying) {
+          engine.setMasterVolume(state.isMuted ? 0 : state.masterVol / 100, 0.2);
+        }
+        updateHeroText();
+        showToast(copy.toastTimerOff);
+        return;
+      }
+
+      state.timerRemainingSec = minutes * 60;
+      renderTimerDisplay();
+      dom.timerCountdown.classList.add('visible');
+      showToast(copy.toastTimerSet(minutes));
+      if (!state.isPlaying) togglePlay(true);
+
+      state.timerInterval = setInterval(() => {
+        if (!state.isPlaying) return;
+        state.timerRemainingSec = Math.max(0, state.timerRemainingSec - 1);
+        renderTimerDisplay();
+
+        if (state.timerRemainingSec <= 15 && state.timerRemainingSec > 0) {
+          state.isFadingOut = true;
+          const ratio = state.timerRemainingSec / 15;
+          const baseVol = state.isMuted ? 0 : state.masterVol / 100;
+          engine.setMasterVolume(baseVol * ratio, 0.35);
+          updateHeroText();
+        }
+
+        if (state.timerRemainingSec <= 0) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          state.timerMinutes = 0;
+          dom.timerCountdown.classList.remove('visible');
+          document.querySelectorAll('.timer-btn').forEach(b => {
+            b.classList.toggle('active', Number(b.dataset.minutes) === 0);
+          });
+          togglePlay(false);
+          showToast(getAppCopy(state.lang).toastTimerDone);
+        }
+      }, 1000);
+    }
+
+    function buildShareUrl() {
+      const hash = encodeMixHash(state.tracks, state.masterVol);
+      const base = location.protocol === 'file:'
+        ? 'https://peterkuo.github.io/sound-nest/'
+        : location.origin + location.pathname;
+      return base + hash;
+    }
+
+    async function shareCurrentMix() {
+      const url = buildShareUrl();
+      const copy = getAppCopy(state.lang);
+      dom.shareUrlInput.value = url;
+      dom.shareFallback.hidden = false;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast(copy.toastSharedCopied);
+          return;
+        } catch {}
+      }
+      showToast(copy.toastSharedReady);
+      if (!dialog.open) dialog.showModal();
+      dom.shareUrlInput.focus();
+      dom.shareUrlInput.select();
+    }
+
+    // ============================================================
+    // Ambient Particles & Live Fluid Wave Visualizer
+    // ============================================================
+    function initBackgroundParticles() {
+      const canvas = el('bgCanvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      let w = 0, h = 0, dpr = 1;
+      const particles = [];
+      const COUNT = 40;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      for (let i = 0; i < COUNT; i++) {
+        particles.push({
+          x: Math.random() * 1400,
+          y: Math.random() * 900,
+          r: 0.9 + Math.random() * 2.0,
+          vx: (Math.random() - 0.5) * 0.16,
+          vy: -0.08 - Math.random() * 0.2,
+          phase: Math.random() * Math.PI * 2,
+          warm: Math.random() > 0.55
+        });
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      function loop(t) {
+        ctx.clearRect(0, 0, w, h);
+        if (ambientFx) {
+          const speedBoost = state.isPlaying ? 1.3 : 0.65;
+          for (const p of particles) {
+            p.x += p.vx * speedBoost;
+            p.y += p.vy * speedBoost;
+            if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+            if (p.x < -12) p.x = w + 12;
+            if (p.x > w + 12) p.x = -12;
+            const alpha = (0.13 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.0012 + p.phase))) * (state.isPlaying ? 1.25 : 0.85);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.warm
+              ? `rgba(245, 185, 113, ${alpha.toFixed(3)})`
+              : `rgba(124, 196, 250, ${alpha.toFixed(3)})`;
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function initWaveVisualizer() {
+      const canvas = el('waveCanvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const freqData = new Uint8Array(128);
+      let w = 0, h = 0, dpr = 1;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = Math.max(1, rect.width);
+        h = Math.max(1, rect.height);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      function drawWave(t, energy, colorTop, colorBottom, ampScale, freqScale, speed, yOffset) {
+        const grad = ctx.createLinearGradient(0, h * 0.25, 0, h);
+        grad.addColorStop(0, colorTop);
+        grad.addColorStop(1, colorBottom);
+        ctx.beginPath();
+        const midY = h * 0.62 + yOffset;
+        ctx.moveTo(0, h);
+        const steps = 64;
+        for (let i = 0; i <= steps; i++) {
+          const ratio = i / steps;
+          const x = ratio * w;
+          const env = Math.sin(ratio * Math.PI);
+          const binIdx = Math.min(freqData.length - 1, Math.floor(ratio * 42));
+          const spec = state.isPlaying ? freqData[binIdx] / 255 : 0;
+          const wave =
+            Math.sin(ratio * Math.PI * freqScale + t * speed) * (8 + energy * 24) +
+            Math.cos(ratio * Math.PI * (freqScale * 1.7) - t * (speed * 0.72)) * (5 + spec * 22);
+          ctx.lineTo(x, midY - wave * env * ampScale);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      function loop(now) {
+        const t = reducedMotion ? 0 : now * 0.001;
+        ctx.clearRect(0, 0, w, h);
+        let energy = 0.06;
+        if (state.isPlaying && engine.getFrequencyData(freqData)) {
+          let sum = 0;
+          for (let i = 0; i < 48; i++) sum += freqData[i];
+          energy = Math.min(1, (sum / (48 * 255)) * 1.45);
+        } else {
+          freqData.fill(0);
+        }
+        drawWave(t, energy, 'rgba(124, 196, 250, 0.22)', 'rgba(124, 196, 250, 0.0)', 1.0, 3.2, 0.9, 6);
+        drawWave(t, energy, 'rgba(245, 185, 113, 0.24)', 'rgba(245, 185, 113, 0.0)', 0.82, 4.4, -1.15, 12);
+        drawWave(t, energy, 'rgba(167, 139, 250, 0.14)', 'rgba(167, 139, 250, 0.0)', 0.65, 2.4, 0.6, 16);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // ============================================================
+    // Wire Events & Boot
+    // ============================================================
+    dom.playBtn.addEventListener('click', () => togglePlay());
+
+    dom.masterSlider.addEventListener('input', () => {
+      state.masterVol = clampPercent(dom.masterSlider.value);
+      if (state.masterVol > 0 && state.isMuted) state.isMuted = false;
+      state.loadedFromShare = false;
+      updateMasterUI();
+      saveMix();
+    });
+
+    dom.muteBtn.addEventListener('click', () => {
+      state.isMuted = !state.isMuted;
+      updateMasterUI();
+    });
+
+    document.querySelectorAll('.timer-btn').forEach(btn => {
+      btn.addEventListener('click', () => setSleepTimer(Number(btn.dataset.minutes)));
+    });
+
+    dom.shareBtn.addEventListener('click', () => shareCurrentMix());
+
+    dom.randomBtn.addEventListener('click', () => {
+      const mix = {};
+      const ids = TRACKS.map(t => t.id).sort(() => Math.random() - 0.5);
+      const count = 2 + Math.floor(Math.random() * 3);
+      ids.forEach((id, idx) => {
+        mix[id] = idx < count ? 20 + Math.floor(Math.random() * 62) : 0;
+      });
+      state.loadedFromShare = false;
+      markCustomScene();
+      animateToMix(mix);
+      if (!state.isPlaying) togglePlay(true);
+      showToast(getAppCopy(state.lang).toastRandom);
+    });
+
+    dom.clearBtn.addEventListener('click', () => {
+      const zeroMix = {};
+      for (const t of TRACKS) zeroMix[t.id] = 0;
+      state.loadedFromShare = false;
+      markCustomScene();
+      animateToMix(zeroMix);
+      showToast(getAppCopy(state.lang).toastClear);
+    });
+
+    dom.ambientFxToggle.addEventListener('change', () => {
+      ambientFx = dom.ambientFxToggle.checked;
+      try { localStorage.setItem('archive:sound-nest:v001:' + STORAGE_FX, ambientFx ? '1' : '0'); } catch {}
+    });
+
+    window.addEventListener('hashchange', () => {
+      const nextMix = decodeMixHash(location.hash);
+      if (!nextMix) return;
+      state.loadedFromShare = true;
+      state.activePresetId = nextMix.presetId;
+      if (nextMix.masterVol !== null) state.masterVol = nextMix.masterVol;
+      dom.presetsGrid.querySelectorAll('.preset-card').forEach(c => {
+        c.classList.toggle('active', c.dataset.preset === state.activePresetId);
+      });
+      const target = {};
+      for (const t of TRACKS) target[t.id] = nextMix.tracks[t.id].on ? nextMix.tracks[t.id].val : 0;
+      updateMasterUI();
+      animateToMix(target);
+      updateHeroText();
+      showToast(getAppCopy(state.lang).toastSharedLoaded);
+    });
+
+    window.addEventListener('keydown', e => {
+      if (dialog.open) return;
+      if (e.code === 'Space' && !['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA', 'A'].includes(e.target.tagName)) {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    buildPresetsDOM();
+    buildMixerDOM();
+    updateMasterUI();
+    translate();
+    initBackgroundParticles();
+    initWaveVisualizer();
+
+    if (sharedMix) {
+      showToast(getAppCopy(state.lang).toastSharedLoaded);
+    }
+  })();
+}
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'sound-nest-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#0B101E">
   <meta name="description" content="SoundNest — zero-file procedural WebAudio white noise and study-room ambient mixer. Instant offline focus, rain sounds, and gentle sleep fade timer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SoundNest — Ambient White Noise Mixer">
+  <meta property="og:description" content="Zero-file procedural WebAudio white noise and study-room ambient mixer. Instant offline focus, rain sounds, and gentle sleep fade timer.">
+  <meta property="og:url" content="https://peterkuo.github.io/sound-nest/">
+  <meta property="og:image" content="https://peterkuo.github.io/sound-nest/icons/app-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SoundNest">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -32,8 +37,10 @@
     <header class="topbar">
       <div class="brand-group">
         <span class="brand-dot" aria-hidden="true"></span>
-        <strong class="brand-name" id="appBrand" dir="ltr">SoundNest</strong>
-        <span class="version-line" dir="ltr"><small id="version">v001 · Beta</small><span class="author-by">by TaiOne</span></span>
+        <div class="brand-stack">
+          <strong class="brand-name" id="appBrand" dir="ltr">SoundNest</strong>
+          <span class="version-line" dir="ltr"><small id="version">v002 · Beta</small><span class="author-by">by TaiOne</span></span>
+        </div>
       </div>
 
       <div class="topbar-right">
@@ -125,7 +132,19 @@
     </main>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastUndoBtn" class="toast-action" hidden>Undo</button>
+  </div>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <p id="errorMessage" data-text="errorNotice">Something unexpected happened. You can reload or reset saved preferences.</p>
+    <div class="error-actions">
+      <button type="button" id="errorResetBtn" class="error-btn" data-text="errorReset">Reset &amp; reload</button>
+      <button type="button" id="errorReloadBtn" class="error-btn error-btn-primary" data-text="errorReload">Reload</button>
+      <button type="button" id="errorDismissBtn" class="error-close" aria-label="Close">×</button>
+    </div>
+  </div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -134,6 +153,26 @@
     </form>
 
     <div class="dialog-body">
+      <section class="guide-section share-app-section">
+        <div class="share-app-row">
+          <button type="button" id="helpShareBtn" class="share-app-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span data-text="shareApp">Share SoundNest</span>
+          </button>
+          <span id="helpShareStatus" class="share-inline-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="share-fallback" id="shareFallback" hidden>
+          <label for="shareUrlInput" id="shareUrlLabel">Copy this mix link</label>
+          <input type="text" id="shareUrlInput" readonly>
+        </div>
+      </section>
+
       <section class="guide-section">
         <h3 id="guideAboutTitle">How SoundNest works</h3>
         <p id="guidePlay"></p>
@@ -141,6 +180,12 @@
         <p id="guideTimer"></p>
         <p id="guideShare"></p>
         <p id="guideMobile"></p>
+        <div class="shortcut-row" aria-hidden="true">
+          <span class="shortcut-item"><kbd>Space</kbd> ▶/❚❚</span>
+          <span class="shortcut-item"><kbd>?</kbd> ⓘ</span>
+          <span class="shortcut-item"><kbd>Esc</kbd> ×</span>
+          <span class="shortcut-item"><kbd>Ctrl+S / ⌘S</kbd> HTML</span>
+        </div>
       </section>
 
       <section class="guide-section">
@@ -149,10 +194,6 @@
           <input type="checkbox" id="ambientFxToggle" checked>
           <span id="ambientFxLabel">Floating ambient particles</span>
         </label>
-        <div class="share-fallback" id="shareFallback" hidden>
-          <label for="shareUrlInput" id="shareUrlLabel">Copy this mix link</label>
-          <input type="text" id="shareUrlInput" readonly>
-        </div>
       </section>
 
       <section class="guide-section">
