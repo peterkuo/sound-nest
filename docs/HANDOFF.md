@@ -25,9 +25,14 @@
 
 ## GitHub 儲存庫、Pages 與清單狀態
 
-- **儲存庫**：`https://github.com/peterkuo/sound-nest`（公開，分支 `main`，Pages 來源 `main` 根目錄）
+- **儲存庫**：`https://github.com/peterkuo/sound-nest`（公開，分支 `main`，Pages 來源 `main` 根目錄，About 與 Homepage 已設定）
+- **首發提交（交付版）**：`e01342482b4d9ec3465cd83c958bbfcd9ea3cadf`（`feat: release SoundNest v001 Beta`，18/18 單元測試 PASS）
+- **GitHub Pages**：build `1501879324`（`built`）、deployment `8834084246`（`state: success`，actions run `51702833616`）
 - **正式站網址**：`https://peterkuo.github.io/sound-nest/`
-- **清單同步**：待發布後由本交接補寫實測回報。
+  - 註：2026-12-25 驗證當下本機 DNS（含 `8.8.8.8` 查詢）對 `peterkuo.github.io` 異常解析至 `202.39.62.156` 導致預設連線逾時；改以 GitHub Pages 官方邊緣 IP `185.199.108.153` 搭配完整 TLS/SNI 驗證：`https://peterkuo.github.io/sound-nest/`、`version.js`（`const RELEASE = 'v001';`）、`offline.html`、`history/index.json`（`[]`）、`sitemap.xml` 皆 HTTP 200，首頁確認含 `<title>SoundNest</title>`、`v001 · Beta`、`by TaiOne` 與 `https://peterkuo.github.io/webApps/`。
+- **公開清單 `webApps`**：已收錄為第 55 款（分類 `music`，`data-version-file data-beta`，含 18 語系名稱與摘要、中英文 `about/` 展示頁、`sitemap.xml`），提交 `21c1699` + `release: v120`（`9a3d0ea455816206f1ea745f1d889c8120b223a5`），36/36 測試 PASS，GitHub Pages deployment `8834113944`（`state: success`）。經邊緣 IP `185.199.108.153` 驗證 `version.js` 為 `v120`、`id="total">55</output>`、含唯一一筆 `sound-nest` 連結。
+- **主站 Sitemap 同步**：`sitemap-sync.mjs` 因本機 DNS 逾時回報 `pending`（`preflight-failed`）；待本機 DNS 恢復後，於乾淨 `webApps` `main` 重跑 `node tools/publish.mjs` 即可補同步（無須重發 `sound-nest`）。
+- **Local 測試清單**：`catalog.local` 已登記 `"sound-nest": "白噪音混音台"`，`webApps.html` 既有快照含 `http://192.168.1.25:4417/sound-nest/`（`v001`）；本次 `catalog.mjs --refresh` 因 4417 服務逐一核對線上站遭遇本機 DNS 逾時而中止（快照仍停於 `2026-12-25T01:35:35.759Z`），待網路恢復後再執行 `node tools/catalog.mjs --refresh` 補刷 `url`／`live` 與 `webApps v120` 狀態。
 
 ## 檔案分工
 
