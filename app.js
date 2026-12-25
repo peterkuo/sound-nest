@@ -154,7 +154,7 @@ if (typeof document !== 'undefined') {
     const TOAST_MS = 1800;
     const TOAST_UNDO_MS = 4500;
     const OFFICIAL_URL = 'https://peterkuo.github.io/sound-nest/';
-    const VERSION_DISPLAY = RELEASE + ' · Beta';
+    const VERSION_DISPLAY = RELEASE;
 
     const el = id => document.getElementById(id);
     const language = el('language');
