@@ -43,25 +43,27 @@ const TRACKS = [
 const PRESETS = [
   {
     id: 'coding',
-    emoji: '🎧',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
     mix: { brown: 74, pink: 24, rain: 0, wind: 18, warm: 0, drone: 14 }
   },
   {
     id: 'taipei',
-    emoji: '🌧️',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 14a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 6.6 4 4 0 0 0 6.5 14h11z"/><line x1="8" y1="17" x2="7" y2="20"/><line x1="12" y1="17" x2="11" y2="21"/><line x1="16" y1="17" x2="15" y2="20"/></svg>',
     mix: { brown: 38, pink: 0, rain: 78, wind: 30, warm: 20, drone: 0 }
   },
   {
     id: 'sleep',
-    emoji: '🌙',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
     mix: { brown: 56, pink: 0, rain: 22, wind: 0, warm: 66, drone: 34 }
   },
   {
     id: 'office',
-    emoji: '☕',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>',
     mix: { brown: 48, pink: 76, rain: 26, wind: 14, warm: 0, drone: 0 }
   }
 ];
+
+const CUSTOM_SCENE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>';
 
 function clampPercent(n) {
   const num = Number(n);
@@ -306,20 +308,34 @@ if (typeof document !== 'undefined') {
         return source;
       }
 
-      _generateWhiteBuffer(seconds = 4) {
+      _crossfadeLoop(buf, fadeSeconds = 0.3) {
+        const fadeLen = Math.min(Math.floor(this.ctx.sampleRate * fadeSeconds), Math.floor(buf.length / 4));
+        if (fadeLen <= 1) return buf;
+        const start = buf.length - fadeLen;
+        for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < fadeLen; i++) {
+            const w = 0.5 - 0.5 * Math.cos((Math.PI * i) / fadeLen);
+            data[i] = data[i] * w + data[start + i] * (1 - w);
+          }
+        }
+        return buf;
+      }
+
+      _generateWhiteBuffer(seconds = 11) {
         const sr = this.ctx.sampleRate;
-        const len = sr * seconds;
+        const len = Math.floor(sr * seconds);
         const buf = this.ctx.createBuffer(2, len, sr);
         for (let ch = 0; ch < 2; ch++) {
           const data = buf.getChannelData(ch);
           for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         }
-        return buf;
+        return this._crossfadeLoop(buf, 0.3);
       }
 
-      _generatePinkBuffer(seconds = 4) {
+      _generatePinkBuffer(seconds = 13) {
         const sr = this.ctx.sampleRate;
-        const len = sr * seconds;
+        const len = Math.floor(sr * seconds);
         const buf = this.ctx.createBuffer(2, len, sr);
         for (let ch = 0; ch < 2; ch++) {
           const data = buf.getChannelData(ch);
@@ -336,39 +352,68 @@ if (typeof document !== 'undefined') {
             b6 = white * 0.115926;
           }
         }
-        return buf;
+        return this._crossfadeLoop(buf, 0.3);
       }
 
-      _generateBrownBuffer(seconds = 4) {
+      _generateBrownBuffer(seconds = 11) {
         const sr = this.ctx.sampleRate;
-        const len = sr * seconds;
+        const len = Math.floor(sr * seconds);
         const buf = this.ctx.createBuffer(2, len, sr);
         for (let ch = 0; ch < 2; ch++) {
           const data = buf.getChannelData(ch);
           let lastOut = 0;
+          let prevIn = 0;
+          let prevHp = 0;
           for (let i = 0; i < len; i++) {
             const white = Math.random() * 2 - 1;
             lastOut = (lastOut + 0.022 * white) / 1.022;
-            data[i] = lastOut * 2.8;
+            const raw = lastOut * 2.8;
+            // Gentle DC-blocker (~10 Hz) prevents random-walk loop thump.
+            prevHp = raw - prevIn + 0.9985 * prevHp;
+            prevIn = raw;
+            data[i] = prevHp;
           }
         }
-        return buf;
+        return this._crossfadeLoop(buf, 0.35);
+      }
+
+      _generateDropletBuffer(seconds, density) {
+        const sr = this.ctx.sampleRate;
+        const len = Math.floor(sr * seconds);
+        const dropBuf = this.ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = dropBuf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            if (Math.random() < density) {
+              const amp = 0.25 + Math.random() * 0.75;
+              const decay = 9 + Math.random() * 5;
+              for (let k = 0; k < 42 && i + k < len; k++) {
+                d[i + k] += (Math.random() * 2 - 1) * amp * Math.exp(-k / decay);
+              }
+            }
+          }
+        }
+        return this._crossfadeLoop(dropBuf, 0.25);
       }
 
       _buildBrownNoise() {
         const out = this._makeTrackGain('brown');
-        const node = this._createLoopSource(this._generateBrownBuffer(5));
+        const node = this._createLoopSource(this._generateBrownBuffer(11));
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 20;
         const lp = this.ctx.createBiquadFilter();
         lp.type = 'lowpass';
         lp.frequency.value = 420;
         lp.Q.value = 0.7;
-        node.connect(lp);
+        node.connect(hp);
+        hp.connect(lp);
         lp.connect(out);
       }
 
       _buildPinkNoise() {
         const out = this._makeTrackGain('pink');
-        const node = this._createLoopSource(this._generatePinkBuffer(5));
+        const node = this._createLoopSource(this._generatePinkBuffer(13));
         const lp = this.ctx.createBiquadFilter();
         lp.type = 'lowpass';
         lp.frequency.value = 2200;
@@ -382,7 +427,7 @@ if (typeof document !== 'undefined') {
 
       _buildRain() {
         const out = this._makeTrackGain('rain');
-        const srcSteady = this._createLoopSource(this._generateWhiteBuffer(4));
+        const srcSteady = this._createLoopSource(this._generateWhiteBuffer(11));
         const bp = this.ctx.createBiquadFilter();
         bp.type = 'bandpass';
         bp.frequency.value = 1250;
@@ -402,35 +447,24 @@ if (typeof document !== 'undefined') {
         bp.connect(steadyGain);
         steadyGain.connect(out);
 
-        const sr = this.ctx.sampleRate;
-        const len = sr * 5;
-        const dropBuf = this.ctx.createBuffer(2, len, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const d = dropBuf.getChannelData(ch);
-          for (let i = 0; i < len; i++) {
-            if (Math.random() < 0.0016) {
-              const amp = 0.25 + Math.random() * 0.75;
-              for (let k = 0; k < 42 && i + k < len; k++) {
-                d[i + k] += (Math.random() * 2 - 1) * amp * Math.exp(-k / 11);
-              }
-            }
-          }
-        }
-        const srcDrop = this._createLoopSource(dropBuf);
+        // Two coprime-length droplet loops (11s & 17s => 187s combined period) avoid 5s rhythmic repetition.
+        const srcDropA = this._createLoopSource(this._generateDropletBuffer(11, 0.00085));
+        const srcDropB = this._createLoopSource(this._generateDropletBuffer(17, 0.00075));
         const dropBp = this.ctx.createBiquadFilter();
         dropBp.type = 'bandpass';
         dropBp.frequency.value = 2600;
         dropBp.Q.value = 1.8;
         const dropGain = this.ctx.createGain();
         dropGain.gain.value = 0.34;
-        srcDrop.connect(dropBp);
+        srcDropA.connect(dropBp);
+        srcDropB.connect(dropBp);
         dropBp.connect(dropGain);
         dropGain.connect(out);
       }
 
       _buildWind() {
         const out = this._makeTrackGain('wind');
-        const node = this._createLoopSource(this._generatePinkBuffer(5));
+        const node = this._createLoopSource(this._generatePinkBuffer(13));
         const bp = this.ctx.createBiquadFilter();
         bp.type = 'bandpass';
         bp.frequency.value = 460;
@@ -463,14 +497,18 @@ if (typeof document !== 'undefined') {
 
       _buildWarmHum() {
         const out = this._makeTrackGain('warm');
-        const node = this._createLoopSource(this._generateBrownBuffer(4));
+        const node = this._createLoopSource(this._generateBrownBuffer(11));
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 20;
         const lp = this.ctx.createBiquadFilter();
         lp.type = 'lowpass';
         lp.frequency.value = 155;
         lp.Q.value = 1.2;
         const noiseGain = this.ctx.createGain();
         noiseGain.gain.value = 0.85;
-        node.connect(lp);
+        node.connect(hp);
+        hp.connect(lp);
         lp.connect(noiseGain);
         noiseGain.connect(out);
 
@@ -597,8 +635,9 @@ if (typeof document !== 'undefined') {
       playIcon: el('playIcon'),
       pauseIcon: el('pauseIcon'),
       statusText: el('statusText'),
-      engineBadge: el('engineBadge'),
       activeSceneTitle: el('activeSceneTitle'),
+      activeSceneIcon: el('activeSceneIcon'),
+      activeSceneName: el('activeSceneName'),
       activeSceneSub: el('activeSceneSub'),
       masterSlider: el('masterSlider'),
       masterVal: el('masterVal'),
@@ -608,6 +647,7 @@ if (typeof document !== 'undefined') {
       timerLabel: el('timerLabel'),
       timerOffBtn: el('timerOffBtn'),
       timerCountdown: el('timerCountdown'),
+      timerCountdownText: el('timerCountdownText'),
       presetsHeading: el('presetsHeading'),
       presetsGrid: el('presetsGrid'),
       mixerHeading: el('mixerHeading'),
@@ -650,6 +690,9 @@ if (typeof document !== 'undefined') {
     function hideToast() {
       dom.toast.classList.remove('show', 'has-action');
       dom.toastUndoBtn.hidden = true;
+      if (typeof dom.toast.hidePopover === 'function') {
+        try { dom.toast.hidePopover(); } catch {}
+      }
     }
 
     function showToast(msg, options) {
@@ -663,6 +706,9 @@ if (typeof document !== 'undefined') {
       } else {
         undoSnapshot = null;
         dom.toast.classList.remove('has-action');
+      }
+      if (typeof dom.toast.showPopover === 'function') {
+        try { dom.toast.showPopover(); } catch {}
       }
       dom.toast.classList.add('show');
       clearTimeout(toastTimer);
@@ -720,7 +766,7 @@ if (typeof document !== 'undefined') {
       dom.presetsGrid.innerHTML = PRESETS.map(p => `
         <button type="button" class="preset-card ${state.activePresetId === p.id ? 'active' : ''}" data-preset="${p.id}">
           <div class="preset-top">
-            <span class="preset-emoji" aria-hidden="true">${p.emoji}</span>
+            <span class="preset-icon" aria-hidden="true">${p.icon}</span>
             <span class="preset-dot" aria-hidden="true"></span>
           </div>
           <div class="preset-name" data-preset-name="${p.id}"></div>
@@ -783,6 +829,7 @@ if (typeof document !== 'undefined') {
           syncTrackUI(t.id);
           saveMix();
           engine.setTrackLevel(t.id, st.on, st.val, 0.03);
+          if (st.on && !state.isPlaying) togglePlay(true);
         });
 
         syncTrackUI(t.id);
@@ -824,9 +871,9 @@ if (typeof document !== 'undefined') {
           ? PRESETS.find(p => p.id === state.activePresetId)
           : null;
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: scene ? copy.presets[scene.id].name : copy.customScene.replace(/^[^\s]+\s*/, ''),
+          title: scene ? copy.presets[scene.id].name : copy.customScene,
           artist: 'SoundNest',
-          album: copy.engineBadge
+          album: copy.pageTitle
         });
         navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
         navigator.mediaSession.setActionHandler('play', () => togglePlay(true));
@@ -850,9 +897,11 @@ if (typeof document !== 'undefined') {
 
       if (state.activePresetId) {
         const p = PRESETS.find(x => x.id === state.activePresetId);
-        dom.activeSceneTitle.textContent = `${p.emoji} ${copy.presets[p.id].name}`;
+        dom.activeSceneIcon.innerHTML = p.icon;
+        dom.activeSceneName.textContent = copy.presets[p.id].name;
       } else {
-        dom.activeSceneTitle.textContent = copy.customScene;
+        dom.activeSceneIcon.innerHTML = CUSTOM_SCENE_ICON;
+        dom.activeSceneName.textContent = copy.customScene;
       }
       dom.activeSceneSub.textContent = state.isPlaying ? copy.hintPlaying : copy.hintReady;
       dom.playBtn.setAttribute('aria-label', state.isPlaying ? copy.pauseAria : copy.playAria);
@@ -891,7 +940,6 @@ if (typeof document !== 'undefined') {
         if (t[key]) node.textContent = t[key];
       }
 
-      dom.engineBadge.textContent = copy.engineBadge;
       dom.timerLabel.textContent = copy.timerLabel;
       dom.timerOffBtn.textContent = copy.timerOff;
       dom.presetsHeading.textContent = copy.presetsHeading;
@@ -1004,7 +1052,7 @@ if (typeof document !== 'undefined') {
       if (!state.isPlaying) togglePlay(true);
       updateHeroText();
       updateMediaSession();
-      showToast(getAppCopy(state.lang).toastPreset(`${preset.emoji} ${getAppCopy(state.lang).presets[preset.id].name}`));
+      showToast(getAppCopy(state.lang).toastPreset(getAppCopy(state.lang).presets[preset.id].name));
     }
 
     // ============================================================
@@ -1021,6 +1069,7 @@ if (typeof document !== 'undefined') {
       dom.playIcon.hidden = next;
       dom.pauseIcon.hidden = !next;
       updateHeroText();
+      if (waveCtrl) waveCtrl.sync();
 
       try {
         await engine.setPlaying(next);
@@ -1032,6 +1081,7 @@ if (typeof document !== 'undefined') {
         dom.playIcon.hidden = false;
         dom.pauseIcon.hidden = true;
         updateHeroText();
+        if (waveCtrl) waveCtrl.sync();
       }
       updateMediaSession();
     }
@@ -1053,7 +1103,7 @@ if (typeof document !== 'undefined') {
     function renderTimerDisplay() {
       const m = Math.floor(state.timerRemainingSec / 60);
       const s = state.timerRemainingSec % 60;
-      dom.timerCountdown.textContent = `⏱ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      dom.timerCountdownText.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
     function setSleepTimer(minutes) {
@@ -1135,12 +1185,10 @@ if (typeof document !== 'undefined') {
     }
 
     async function shareUrlWithFallback(url, title, copiedMsg, readyMsg, inDialog = false) {
-      dom.shareUrlInput.value = url;
-      dom.shareFallback.hidden = false;
-
       if (navigator.share) {
         try {
           await navigator.share({ title, url });
+          dom.shareFallback.hidden = true;
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -1149,11 +1197,14 @@ if (typeof document !== 'undefined') {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
           await navigator.clipboard.writeText(url);
+          dom.shareFallback.hidden = true;
           if (inDialog && dialog.open) showInlineShareStatus(copiedMsg);
           else showToast(copiedMsg);
           return;
         } catch {}
       }
+      dom.shareUrlInput.value = url;
+      dom.shareFallback.hidden = false;
       if (inDialog && dialog.open) showInlineShareStatus(readyMsg);
       else showToast(readyMsg);
       if (!dialog.open) dialog.showModal();
@@ -1210,8 +1261,8 @@ if (typeof document !== 'undefined') {
 
       function loop(t) {
         rafId = 0;
-        if (!ambientFx || reducedMotion) {
-          ctx.clearRect(0, 0, w, h);
+        if (!ambientFx || reducedMotion || document.hidden) {
+          if (!ambientFx || reducedMotion) ctx.clearRect(0, 0, w, h);
           return;
         }
         ctx.clearRect(0, 0, w, h);
@@ -1235,24 +1286,43 @@ if (typeof document !== 'undefined') {
 
       particleCtrl = {
         sync() {
-          if (ambientFx && !reducedMotion && !rafId) {
+          const shouldRun = ambientFx && !reducedMotion && !document.hidden;
+          if (shouldRun && !rafId) {
             rafId = requestAnimationFrame(loop);
-          } else if ((!ambientFx || reducedMotion) && rafId) {
+          } else if (!shouldRun && rafId) {
             cancelAnimationFrame(rafId);
             rafId = 0;
-            ctx.clearRect(0, 0, w, h);
+            if (!ambientFx || reducedMotion) ctx.clearRect(0, 0, w, h);
           }
         }
       };
       particleCtrl.sync();
     }
 
+    let waveCtrl = null;
     function initWaveVisualizer() {
       const canvas = el('waveCanvas');
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       const freqData = new Uint8Array(128);
-      let w = 0, h = 0, dpr = 1;
+      let w = 0, h = 0, dpr = 1, rafId = 0;
+
+      function drawStaticLine() {
+        ctx.clearRect(0, 0, w, h);
+        const y = Math.round(h * 0.66) + 0.5;
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, 'rgba(124, 196, 250, 0.0)');
+        grad.addColorStop(0.25, 'rgba(124, 196, 250, 0.28)');
+        grad.addColorStop(0.5, 'rgba(245, 185, 113, 0.34)');
+        grad.addColorStop(0.75, 'rgba(124, 196, 250, 0.28)');
+        grad.addColorStop(1, 'rgba(124, 196, 250, 0.0)');
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
 
       function resize() {
         const rect = canvas.parentElement.getBoundingClientRect();
@@ -1262,17 +1332,18 @@ if (typeof document !== 'undefined') {
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!state.isPlaying || reducedMotion) drawStaticLine();
       }
 
       resize();
       window.addEventListener('resize', resize);
 
       function drawWave(t, energy, colorTop, colorBottom, ampScale, freqScale, speed, yOffset) {
-        const grad = ctx.createLinearGradient(0, h * 0.25, 0, h);
+        const grad = ctx.createLinearGradient(0, h * 0.15, 0, h);
         grad.addColorStop(0, colorTop);
         grad.addColorStop(1, colorBottom);
         ctx.beginPath();
-        const midY = h * 0.62 + yOffset;
+        const midY = h * 0.64 + yOffset;
         ctx.moveTo(0, h);
         const steps = 64;
         for (let i = 0; i <= steps; i++) {
@@ -1282,8 +1353,8 @@ if (typeof document !== 'undefined') {
           const binIdx = Math.min(freqData.length - 1, Math.floor(ratio * 42));
           const spec = state.isPlaying ? freqData[binIdx] / 255 : 0;
           const wave =
-            Math.sin(ratio * Math.PI * freqScale + t * speed) * (8 + energy * 24) +
-            Math.cos(ratio * Math.PI * (freqScale * 1.7) - t * (speed * 0.72)) * (5 + spec * 22);
+            Math.sin(ratio * Math.PI * freqScale + t * speed) * (4 + energy * 14) +
+            Math.cos(ratio * Math.PI * (freqScale * 1.7) - t * (speed * 0.72)) * (3 + spec * 12);
           ctx.lineTo(x, midY - wave * env * ampScale);
         }
         ctx.lineTo(w, h);
@@ -1293,23 +1364,48 @@ if (typeof document !== 'undefined') {
       }
 
       function loop(now) {
-        const t = reducedMotion ? 0 : now * 0.001;
+        rafId = 0;
+        if (!state.isPlaying || reducedMotion || document.hidden) {
+          drawStaticLine();
+          return;
+        }
+        const t = now * 0.001;
         ctx.clearRect(0, 0, w, h);
         let energy = 0.06;
-        if (state.isPlaying && engine.getFrequencyData(freqData)) {
+        if (engine.getFrequencyData(freqData)) {
           let sum = 0;
           for (let i = 0; i < 48; i++) sum += freqData[i];
           energy = Math.min(1, (sum / (48 * 255)) * 1.45);
         } else {
           freqData.fill(0);
         }
-        drawWave(t, energy, 'rgba(124, 196, 250, 0.22)', 'rgba(124, 196, 250, 0.0)', 1.0, 3.2, 0.9, 6);
-        drawWave(t, energy, 'rgba(245, 185, 113, 0.24)', 'rgba(245, 185, 113, 0.0)', 0.82, 4.4, -1.15, 12);
-        drawWave(t, energy, 'rgba(167, 139, 250, 0.14)', 'rgba(167, 139, 250, 0.0)', 0.65, 2.4, 0.6, 16);
-        requestAnimationFrame(loop);
+        drawWave(t, energy, 'rgba(124, 196, 250, 0.22)', 'rgba(124, 196, 250, 0.0)', 1.0, 3.2, 0.9, 3);
+        drawWave(t, energy, 'rgba(245, 185, 113, 0.24)', 'rgba(245, 185, 113, 0.0)', 0.82, 4.4, -1.15, 6);
+        drawWave(t, energy, 'rgba(167, 139, 250, 0.14)', 'rgba(167, 139, 250, 0.0)', 0.65, 2.4, 0.6, 8);
+        rafId = requestAnimationFrame(loop);
       }
-      requestAnimationFrame(loop);
+
+      waveCtrl = {
+        sync() {
+          const shouldRun = state.isPlaying && !reducedMotion && !document.hidden;
+          if (shouldRun && !rafId) {
+            rafId = requestAnimationFrame(loop);
+          } else if (!shouldRun) {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+            drawStaticLine();
+          }
+        }
+      };
+      waveCtrl.sync();
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (particleCtrl) particleCtrl.sync();
+      if (waveCtrl) waveCtrl.sync();
+    });
 
     // ============================================================
     // Wire Events & Boot
@@ -1354,6 +1450,7 @@ if (typeof document !== 'undefined') {
 
     dom.clearBtn.addEventListener('click', () => {
       const hasActive = TRACKS.some(t => state.tracks[t.id].on && state.tracks[t.id].val > 0);
+      const wasPlaying = state.isPlaying;
       const prevMix = {};
       for (const t of TRACKS) prevMix[t.id] = state.tracks[t.id].on ? state.tracks[t.id].val : 0;
       const prevPreset = state.activePresetId;
@@ -1362,7 +1459,8 @@ if (typeof document !== 'undefined') {
       state.loadedFromShare = false;
       markCustomScene();
       animateToMix(zeroMix);
-      if (hasActive) {
+      if (wasPlaying) togglePlay(false);
+      if (hasActive || wasPlaying) {
         showToast(getAppCopy(state.lang).toastClear, {
           onUndo: () => {
             state.activePresetId = prevPreset;
@@ -1370,6 +1468,7 @@ if (typeof document !== 'undefined') {
               c.classList.toggle('active', c.dataset.preset === prevPreset);
             });
             animateToMix(prevMix);
+            if (wasPlaying) togglePlay(true);
             updateHeroText();
             updateMediaSession();
             showToast(getAppCopy(state.lang).toastRestored);

@@ -4,7 +4,7 @@
 
 SoundNest is a zero-file, procedural WebAudio white noise and study-room ambient mixer for iPhone, iPad, Android phones and tablets, and desktop browsers. Every sound is synthesized live in your browser with zero MP3 downloads, zero ads, and full offline support.
 
-> **Status:** `v002 · Beta` — Core 6-track mixer, presets, sleep timer, shareable URL hash recipes, Reset undo, offline download, version history archive, and defensive local preference saving (`schemaVersion: 1`) are live. Beta currently provides handcrafted UI copy in English and Traditional Chinese (`zh-TW`) alongside the full 18-language system/help shell.
+> **Status:** `v004` — Core 6-track mixer (coprime crossfaded buffers), presets, sleep timer, shareable URL hash recipes, Reset + Undo, offline download, version history archive, and defensive local preference saving (`schemaVersion: 1`) are live. UI copy is handcrafted in English and Traditional Chinese (`zh-TW`) alongside the full 18-language system/help shell.
 
 ## Features
 

@@ -39,7 +39,7 @@
         <span class="brand-dot" aria-hidden="true"></span>
         <div class="brand-stack">
           <strong class="brand-name" id="appBrand" dir="ltr">SoundNest</strong>
-          <span class="version-line" dir="ltr"><small id="version">v002</small><span class="author-by">by TaiOne</span></span>
+          <span class="version-line" dir="ltr"><small id="version">v004</small><span class="author-by">by TaiOne</span></span>
         </div>
       </div>
 
@@ -59,7 +59,6 @@
               <span class="status-dot" aria-hidden="true"></span>
               <span id="statusText" role="status" aria-live="polite">Ready · Tap Play to begin</span>
             </div>
-            <div class="engine-pill" id="engineBadge">WebAudio DSP · 6 Live Tracks</div>
           </div>
         </div>
 
@@ -71,7 +70,7 @@
 
           <div class="master-info">
             <div class="master-title-row">
-              <h1 class="master-scene-name" id="activeSceneTitle">🌧️ Taipei Rainy Study</h1>
+              <h1 class="master-scene-name" id="activeSceneTitle"><span class="scene-icon" id="activeSceneIcon" aria-hidden="true"></span><span id="activeSceneName">Taipei Rainy Study</span></h1>
               <span class="master-hint" id="activeSceneSub">Press Play for a smooth, gentle fade-in</span>
             </div>
             <div class="master-vol-row">
@@ -95,7 +94,10 @@
           <div class="timer-box">
             <div class="timer-header">
               <span id="timerLabel">Sleep Fade Timer</span>
-              <span class="timer-countdown" id="timerCountdown" aria-live="off">⏱ 30:00</span>
+              <span class="timer-countdown" id="timerCountdown" aria-live="off">
+                <svg class="timer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+                <span id="timerCountdownText">30:00</span>
+              </span>
             </div>
             <div class="timer-pills" role="group" aria-labelledby="timerLabel">
               <button type="button" class="timer-btn active" data-minutes="0" id="timerOffBtn">Off</button>
@@ -119,7 +121,7 @@
         <div class="section-actions">
           <button type="button" class="ghost-btn" id="shareBtn">Share Mix</button>
           <button type="button" class="ghost-btn" id="randomBtn">Surprise Me</button>
-          <button type="button" class="ghost-btn" id="clearBtn">Reset All</button>
+          <button type="button" class="ghost-btn ghost-btn-danger" id="clearBtn">Reset All</button>
         </div>
       </div>
       <section class="mixer-grid" id="mixerGrid" aria-labelledby="mixerHeading"></section>
@@ -132,7 +134,7 @@
     </main>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button type="button" id="toastUndoBtn" class="toast-action" hidden>Undo</button>
   </div>

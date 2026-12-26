@@ -4,7 +4,7 @@
 
 - 每次施工先依共用開工流程檢查規範更新。已登記時從共用庫執行 `node tools/audit.mjs changes sound-nest`，核對收件匣和適用範圍。無可靠基準時重讀完整原文。再按固定順序查本專案的 `README.md`、`docs/HANDOFF.md`、`docs/KNOWLEDGE.md`、`docs/RIGHTS.md` 和 Git 工作區；預設嚴格隔離不讀其他專案。保留既有修改。
 - 只有本產品負責窗口可依授權改本產品。直接討論、指定文件化、疑慮、取捨與回顧依共用庫的私人工作紀錄規範辦理。跨案問題回報，不代改其他 App。
-- 版號用小寫 `v` 加至少三位十進位整數（`version.js` 目前為 `const RELEASE = 'v002';`）。維持使用者授權之試作版標記，頁首顯示 `v002 · Beta`（緊接不可點擊的純文字 `by TaiOne`）。
+- 版號用小寫 `v` 加至少三位十進位整數（`version.js` 目前為 `const RELEASE = 'v004';`）。已自 Beta 畢業，頁首顯示 `v004`（緊接不可點擊的純文字 `by TaiOne`）。
 - 瀏覽器及公開清單（`?from=webApps`，R037）開啟工具自動查版；主畫面／獨立安裝圖示啟動則只在「？」按「檢查更新並安裝」才更新，且播放中（`isPlaying === true`）不自動重載。下載版 `offline.html` 固定版本。
 - 公開收錄的 `tools/directory-names.json` 已填妥 18 語系當地名稱；README 含公開目錄連結 `https://peterkuo.github.io/webApps/`。
 

@@ -254,10 +254,10 @@ body.is-playing .ambient-orb {
 
 .visualizer-wrap {
   position: relative;
-  height: 156px;
+  height: 78px;
   width: 100%;
   border-bottom: 1px solid rgba(148, 179, 255, 0.09);
-  background: radial-gradient(ellipse at 50% 100%, rgba(124, 196, 250, 0.09), transparent 72%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(124, 196, 250, 0.08), transparent 72%);
 }
 
 #waveCanvas {
@@ -309,16 +309,6 @@ body.is-playing .status-dot {
 @keyframes pulseDot {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.35); opacity: 0.6; }
-}
-
-.engine-pill {
-  font-size: 11px;
-  color: var(--text-secondary);
-  background: rgba(11, 16, 30, 0.56);
-  border: 1px solid rgba(148, 179, 255, 0.14);
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
 }
 
 .hero-controls {
@@ -385,6 +375,20 @@ body.is-playing .play-btn {
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.scene-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--amber);
+  flex-shrink: 0;
+}
+.scene-icon svg {
+  width: 19px;
+  height: 19px;
 }
 .master-hint {
   font-size: 12.5px;
@@ -456,6 +460,11 @@ body.is-playing .play-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+.timer-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
 }
 .timer-pills {
   display: flex;
@@ -536,6 +545,18 @@ body.is-playing .play-btn {
 .ghost-btn:active {
   transform: scale(0.96);
 }
+.ghost-btn-danger {
+  margin-inline-start: 8px;
+  background: transparent;
+  border-style: dashed;
+  border-color: rgba(148, 179, 255, 0.22);
+  color: var(--text-muted);
+}
+.ghost-btn-danger:hover {
+  color: #FCA5A5;
+  border-color: rgba(248, 113, 113, 0.52);
+  background: rgba(248, 113, 113, 0.08);
+}
 
 /* Presets Grid */
 .presets-grid {
@@ -580,9 +601,21 @@ body.is-playing .play-btn {
   align-items: center;
   justify-content: space-between;
 }
-.preset-emoji {
-  font-size: 20px;
-  line-height: 1;
+.preset-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-secondary);
+  transition: color var(--transition);
+}
+.preset-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.preset-card.active .preset-icon {
+  color: var(--amber);
 }
 .preset-dot {
   width: 7px;
@@ -856,11 +889,11 @@ input[type="range"].sn-slider::-moz-range-thumb {
   opacity: 0.4;
 }
 
-/* Toast (fixed overlay, never shifts layout) */
+/* Toast (fixed / Top Layer popover overlay, never shifts layout) */
 .toast {
   position: fixed;
-  bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px));
-  left: 50%;
+  inset: auto auto max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px)) 50%;
+  margin: 0;
   transform: translateX(-50%) translateY(20px);
   max-width: calc(100vw - 32px);
   background: rgba(20, 30, 54, 0.96);
@@ -882,13 +915,20 @@ input[type="range"].sn-slider::-moz-range-thumb {
   text-align: center;
   overflow-wrap: anywhere;
 }
-.toast.show {
+.toast[popover]:not(:popover-open) {
+  display: none;
+}
+.toast.show,
+.toast:popover-open {
+  display: inline-flex;
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
 .toast.has-action {
   pointer-events: auto;
-  padding-right: 10px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-right: 8px;
 }
 .toast-action {
   border: 1px solid rgba(245, 185, 113, 0.55);
@@ -897,8 +937,8 @@ input[type="range"].sn-slider::-moz-range-thumb {
   font: inherit;
   font-size: 12.5px;
   font-weight: 700;
-  min-height: 32px;
-  padding: 4px 12px;
+  min-height: var(--tap-min);
+  padding: 6px 14px;
   border-radius: var(--radius-pill);
   cursor: pointer;
   white-space: nowrap;
@@ -1346,15 +1386,12 @@ dialog::backdrop {
     padding: 0 18px 0 10px;
   }
   .visualizer-wrap {
-    height: 124px;
+    height: 68px;
   }
   .hero-overlay-top {
     top: 10px;
     left: 14px;
     right: 14px;
-  }
-  .engine-pill {
-    display: none;
   }
   .hero-controls {
     padding: 16px;

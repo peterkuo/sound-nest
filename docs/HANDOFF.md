@@ -2,10 +2,25 @@
 
 ## 施工前查核與適用條件
 
-- **查核日期**：2026-12-25（R2 規範升級 `v002 · Beta`）
+- **查核日期**：2026-12-26（`v004` 評審團 Top 3 與關鍵 Bug 修繕）
 - **主要裝置**：全裝置工具（桌面 3×2 混音台／4 欄配方、平板 2×3、手機單欄大觸控推桿），無登入牆、零廣告。
-- **適用規範**：`webapp-kit` `d6540e5`（四層 `KNOWLEDGE.md`、防禦性前端、`schemaVersion`、全域錯誤逃生出口、零 CDN、Design Tokens、44×44px 觸控、WCAG AA、`:focus-visible`、`prefers-reduced-motion`、1.8s 非擠動 Toast、快捷鍵 `Esc`/`?`/`Ctrl/⌘+S`、Open Graph、GitHub Actions CI）、`v002 · Beta`（保留 `Beta` 試作標記）、R020、R034、R037、R042、R053（主頁「分享配方」保留 + 「？」頂端新增「分享 SoundNest」乾淨網址）。
-- **Beta 暫緩項目**：其餘 16 語系混音台專屬 UI 與配方文案（系統殼、`directory-names.json`、錯誤自救與分享按鈕已齊備 18 語系）、實機 iOS/Android 實體靜音鍵與鎖屏測試。
+- **適用規範**：`webapp-kit`（R020、R034、R037、R042、R053、R098 Top Layer Toast、R099 破壞性操作 Undo／防誤觸、R100 手機首屏與 44px 熱區）。已於 `v003` 正式自 Beta 畢業並加入回饋連結，本輪推進至 `v004`。
+- **待補項目**：其餘 16 語系混音台專屬 UI 與配方文案（系統殼、`directory-names.json`、錯誤自救與分享按鈕已齊備 18 語系）、實機 iOS/Android 實體靜音鍵與鎖屏測試。
+
+## `v004`（2026-12-26）評審團 `docs/REVIEW.md` Top 3 與關鍵 Bug 修繕摘要
+
+- **統一符號語言與省電降噪（Top 1）**：
+  - 將 `PRESETS`、`#activeSceneTitle`、`#timerCountdown`、`locales.js` 按鈕與提示中的 Emoji（`🎧🌧️🌙☕⏱✨🔗🎲`）全數改為與 6 軌一致的單色線條 SVG 與純淨文字。
+  - 移除 `#engineBadge` 工程師技術標籤；`.visualizer-wrap` 高度由 `156px`/`124px` 收斂至 `78px`/`68px` 改善手機首屏露出（R100）。
+  - `initWaveVisualizer()` 改為播放中且未啟用減少動態／未切背景分頁時才排程 `requestAnimationFrame`，暫停或減少動態時改繪靜止水平呼吸細線，徹底停止 60fps 空轉耗電；`initBackgroundParticles()` 同步加入 `visibilitychange` 暫停。
+- **修復微互動狀態不一致與防誤觸（Top 2 + R098/R099/R100）**：
+  - `#clearBtn`（Reset All）歸零時同步呼叫 `togglePlay(false)` 停止呼吸燈並休眠 AudioContext，按 Undo 時若原先播放中則同步恢復播放。
+  - 拖曳任一軌推桿至 `> 0` 且目前暫停時，比照軌道開關自動啟動播放。
+  - `#clearBtn` 加入 `.ghost-btn-danger` 視覺降階與間距區隔防誤觸（R099）；`.toast-action` 觸控高度拉齊至 `44px`（R100）；`#toast` 升級 `popover="manual"` Top Layer 顯示（R098）。
+  - `shareUrlWithFallback()` 改為僅在實際落入手動複製降級分支時才顯示 `#shareFallback`，避免複製成功後殘留連結框在「？」彈窗內。
+- **拉長與去縫化 6 軌合成緩衝區（Top 3）＋版號對齊**：
+  - 白／粉／棕噪緩衝區拉長至質數秒數（`11s`、`13s`）並於接縫處執行餘弦交叉淡化；棕噪音加 DC-blocker 與 20Hz High-pass 濾波消除低頻接縫噗聲；雨滴層改由 `11s`＋`17s` 雙質數循環緩衝區疊加（總週期 187 秒），消滅 5 秒重複感。
+  - 升版至 `v004`，同步修正 `index.html` 靜態預設版號並重建 `offline.html`。
 
 ## R2（`v002 · Beta`）升級與 UI 打磨摘要
 
@@ -22,7 +37,7 @@
 
 ## 版號與歷史版本
 
-- 目前版本：`v002`（頁首顯示 `v002 · Beta by TaiOne`）。
+- 目前版本：`v004`（頁首顯示 `v004 by TaiOne`）。
 - 已封存舊版：`history/v001.html`（自 commit `72c02502315bfabcb9af4dbe32617e4b3358a210` 封存並登記 `history/index.json`，具 CSP 與 `archive:sound-nest:v001:` 隔離）。
 - 建置與測試指令：
   ```sh
@@ -34,8 +49,12 @@
 
 ## 已測項目與結果
 
-- **靜態與單元測試**：`node --test tools/verify.mjs` → **19/19 PASS**（含 R2 Tokens / OG / `schemaVersion` / `navigator.share` / 錯誤逃生出口 / 18 語系 / 離線單檔 / 歷史封存 / 無重複 ID / 預覽白名單）。
-- **無頭 Edge CDP 煙霧測試**（臨時腳本測完已刪除）：**34/34 PASS** — 涵蓋桌面 `1280×800` 與手機 `390×844` 無水平溢位、`0 console.error / pageerror / failed requests`、主控按鈕與開關滑桿 ≥ 44px、Open Graph、reduced-motion、`?` / `Esc`、`zh-TW` 切換、雙分享鍵與 `AbortError` 靜音處理、`Reset All` + `Undo`、`localStorage` 重整還原、損毀 JSON 安全降級、`#errorBanner` 顯示與關閉、`offline.html` `file://` 與 `history/v001.html` 隔離開啟。
+- **`v004` 驗證（2026-12-26）**：
+  - `node tools/offline.mjs` 重建離線單檔通過。
+  - `node --test tools/verify.mjs` → **19/19 PASS**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs sound-nest` → **PASS (0 error, 0 warn)**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sound-nest` → **PASS (5/5 gates)**。
+- **歷史紀錄（`v002`）**：無頭 Edge CDP 煙霧測試 34/34 PASS。
 - **實機待測**：iPhone / iPad Safari（實體靜音鍵、鎖屏／切換 App、動態島安全區、加入主畫面獨立啟動）、Android Chrome（安裝與滑桿手感）、GoatCounter 後台入帳確認。
 
 ## GitHub 儲存庫、Pages 與發布狀態
